@@ -91,8 +91,8 @@ const defaultSlides: HomepageSlide[] = [
         ctaHref: '/products',
         secondaryCtaLabel: 'Categories',
         secondaryCtaHref: '/category',
-        imageUrl: '/images/placeholders/hero-editorial.svg',
-        mobileImageUrl: '/images/placeholders/hero-editorial.svg',
+        imageUrl: '/images/placeholders/hero-editorial.jpg',
+        mobileImageUrl: '/images/placeholders/hero-editorial.jpg',
     }
 ]
 
@@ -107,7 +107,7 @@ const defaultBannerSettings: BannerSettings = {
     promise_kicker_text: 'The gadget.ivo Promise',
     promise_title: 'Genuine Gadgets. Real Support.',
     promise_description: 'Every product at gadget.ivo is sourced from authorised distributors, quality-checked before dispatch and backed by warranty. Have a question? Our team is one WhatsApp message away.',
-    promise_image_url: '/images/placeholders/brand-story.svg',
+    promise_image_url: '/images/placeholders/brand-story.jpg',
     promise_cta_label: 'Shop New Arrivals',
     promise_cta_href: '/products?sort=new',
     promise_secondary_cta_label: 'Our Story',
@@ -119,32 +119,32 @@ const defaultBannerSettings: BannerSettings = {
             name: 'Under ₹999',
             href: '/products?maxPrice=999',
             description: 'Chargers, cables, cases and everyday add-ons under ₹999.',
-            image: '/images/placeholders/cat-accessories.svg',
+            image: '/images/placeholders/cat-accessories.jpg',
         },
         customCards: [
             {
                 name: 'Audio',
                 href: '/category/audio',
                 description: 'True-wireless earbuds, neckbands and Bluetooth speakers.',
-                image: '/images/placeholders/cat-audio.svg',
+                image: '/images/placeholders/cat-audio.jpg',
             },
             {
                 name: 'Wearables',
                 href: '/category/wearables',
                 description: 'Smartwatches and fitness bands with health tracking.',
-                image: '/images/placeholders/cat-wearables.svg',
+                image: '/images/placeholders/cat-wearables.jpg',
             },
             {
                 name: 'Chargers & Power',
                 href: '/category/power',
                 description: 'Fast chargers, power banks and cables.',
-                image: '/images/placeholders/cat-power.svg',
+                image: '/images/placeholders/cat-power.jpg',
             },
             {
                 name: 'Accessories',
                 href: '/category/accessories',
                 description: 'Cases, screen guards, stands and more.',
-                image: '/images/placeholders/cat-accessories.svg',
+                image: '/images/placeholders/cat-accessories.jpg',
             },
         ],
     },

@@ -104,11 +104,12 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
       className={`${openSans.variable} h-full antialiased scroll-smooth`}
     >
       <head>
+        <meta name="color-scheme" content="light dark" />
         {CLARITY_ID ? (
           <Script id="clarity-script" strategy="afterInteractive">
             {`

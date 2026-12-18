@@ -19,7 +19,7 @@ type ThemeContextValue = {
 
 const STORAGE_KEY = 'gadget-ivo-theme';
 const ThemeContext = createContext<ThemeContextValue | null>(null);
-const DEFAULT_THEME: Theme = 'dark';
+const DEFAULT_THEME: Theme = 'light';
 
 function isTheme(value: string | null | undefined): value is Theme {
   return value === 'dark' || value === 'light';

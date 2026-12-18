@@ -90,7 +90,7 @@ export default function WishlistPage() {
 
             return [{
               ...projected,
-              image: projected.image || '/images/placeholders/product-fallback.svg',
+              image: projected.image || '/images/placeholders/product-fallback.jpg',
             }];
           });
 

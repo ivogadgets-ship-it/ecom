@@ -85,7 +85,7 @@ export default function AboutPage() {
 
         <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line/30 neon-box">
           <Image
-            src="/images/placeholders/brand-story.svg"
+            src="/images/placeholders/brand-story.jpg"
             alt={`${BRAND.name}: ${BRAND.tagline}`}
             fill
             className="object-cover"

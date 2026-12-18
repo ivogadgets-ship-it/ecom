@@ -68,70 +68,70 @@ export const FALLBACK_CATEGORIES: Category[] = [
     id: 'cat-smartphones',
     name: 'Smartphones',
     slug: 'smartphones',
-    image: '/images/placeholders/cat-smartphones.svg',
+    image: '/images/placeholders/cat-smartphones.jpg',
     parentId: null,
     sortOrder: 10,
     bannerKicker: 'gadget.ivo',
     bannerTitle: 'Smartphones',
     bannerDescription: 'Latest smartphones and refurbished flagships, checked, sealed and backed by warranty.',
-    bannerImage: '/images/placeholders/cat-smartphones.svg',
-    bannerMobileImage: '/images/placeholders/cat-smartphones.svg',
+    bannerImage: '/images/placeholders/cat-smartphones.jpg',
+    bannerMobileImage: '/images/placeholders/cat-smartphones.jpg',
     subcategories: [],
   },
   {
     id: 'cat-audio',
     name: 'Audio',
     slug: 'audio',
-    image: '/images/placeholders/cat-audio.svg',
+    image: '/images/placeholders/cat-audio.jpg',
     parentId: null,
     sortOrder: 20,
     bannerKicker: 'gadget.ivo',
     bannerTitle: 'Audio',
     bannerDescription: 'True-wireless earbuds, neckbands and Bluetooth speakers with deep bass and all-day battery.',
-    bannerImage: '/images/placeholders/cat-audio.svg',
-    bannerMobileImage: '/images/placeholders/cat-audio.svg',
+    bannerImage: '/images/placeholders/cat-audio.jpg',
+    bannerMobileImage: '/images/placeholders/cat-audio.jpg',
     subcategories: [],
   },
   {
     id: 'cat-wearables',
     name: 'Wearables',
     slug: 'wearables',
-    image: '/images/placeholders/cat-wearables.svg',
+    image: '/images/placeholders/cat-wearables.jpg',
     parentId: null,
     sortOrder: 30,
     bannerKicker: 'gadget.ivo',
     bannerTitle: 'Wearables',
     bannerDescription: 'Smartwatches and fitness bands that track your health, workouts and notifications.',
-    bannerImage: '/images/placeholders/cat-wearables.svg',
-    bannerMobileImage: '/images/placeholders/cat-wearables.svg',
+    bannerImage: '/images/placeholders/cat-wearables.jpg',
+    bannerMobileImage: '/images/placeholders/cat-wearables.jpg',
     subcategories: [],
   },
   {
     id: 'cat-power',
     name: 'Chargers & Power',
     slug: 'power',
-    image: '/images/placeholders/cat-power.svg',
+    image: '/images/placeholders/cat-power.jpg',
     parentId: null,
     sortOrder: 40,
     bannerKicker: 'gadget.ivo',
     bannerTitle: 'Chargers & Power',
     bannerDescription: 'Fast chargers, power banks and cables that keep every device topped up.',
-    bannerImage: '/images/placeholders/cat-power.svg',
-    bannerMobileImage: '/images/placeholders/cat-power.svg',
+    bannerImage: '/images/placeholders/cat-power.jpg',
+    bannerMobileImage: '/images/placeholders/cat-power.jpg',
     subcategories: [],
   },
   {
     id: 'cat-accessories',
     name: 'Accessories',
     slug: 'accessories',
-    image: '/images/placeholders/cat-accessories.svg',
+    image: '/images/placeholders/cat-accessories.jpg',
     parentId: null,
     sortOrder: 50,
     bannerKicker: 'gadget.ivo',
     bannerTitle: 'Accessories',
     bannerDescription: 'Cases, screen guards, stands and everyday add-ons for your phone and laptop.',
-    bannerImage: '/images/placeholders/cat-accessories.svg',
-    bannerMobileImage: '/images/placeholders/cat-accessories.svg',
+    bannerImage: '/images/placeholders/cat-accessories.jpg',
+    bannerMobileImage: '/images/placeholders/cat-accessories.jpg',
     subcategories: [],
   },
 ];
@@ -215,7 +215,7 @@ export async function getCategories(): Promise<Category[]> {
     }
   }
 
-  const getCatImage = (cat: any) => cat.image_url || cat.banner_image_url || categoryImageMap[cat.id] || '/images/placeholders/category-fallback.svg';
+  const getCatImage = (cat: any) => cat.image_url || cat.banner_image_url || categoryImageMap[cat.id] || '/images/placeholders/category-fallback.jpg';
 
   // Top-level categories only (parent_id is null)
   const parents = data.filter(c => c.parent_id === null).map(cat => ({
@@ -280,7 +280,7 @@ export async function getSubcategories(parentSlug: string): Promise<Category[]> 
     }
   }
 
-  const getCatImage = (cat: any) => cat.image_url || cat.banner_image_url || categoryImageMap[cat.id] || '/images/placeholders/category-fallback.svg';
+  const getCatImage = (cat: any) => cat.image_url || cat.banner_image_url || categoryImageMap[cat.id] || '/images/placeholders/category-fallback.jpg';
 
   return data.map(cat => ({
     id: cat.id,

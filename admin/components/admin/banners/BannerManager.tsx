@@ -64,8 +64,8 @@ function createEmptySlide(nextIndex: number): HomepageSlide {
         ctaHref: '/category',
         secondaryCtaLabel: 'Collections',
         secondaryCtaHref: '/category',
-        imageUrl: '/images/placeholders/hero-editorial.svg',
-        mobileImageUrl: '/images/placeholders/hero-editorial.svg',
+        imageUrl: '/images/placeholders/hero-editorial.jpg',
+        mobileImageUrl: '/images/placeholders/hero-editorial.jpg',
     }
 }
 

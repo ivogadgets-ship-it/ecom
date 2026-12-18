@@ -488,11 +488,11 @@ CREATE TABLE public.app_settings (
     hero_description text DEFAULT 'Smartphones, earbuds, smartwatches, chargers and accessories, sealed, genuine and shipped fast across India.'::text,
     hero_cta_label text DEFAULT 'Shop All Collections'::text,
     hero_cta_href text DEFAULT '/category'::text,
-    hero_image_url text DEFAULT '/images/placeholders/hero-editorial.svg'::text,
+    hero_image_url text DEFAULT '/images/placeholders/hero-editorial.jpg'::text,
     promise_kicker_text text DEFAULT 'The gadget.ivo Promise'::text,
     promise_title text DEFAULT 'Genuine Gadgets. Real Support.'::text,
     promise_description text DEFAULT 'Every product at gadget.ivo is sourced from authorised distributors, quality-checked before dispatch and backed by warranty. Have a question? Our team is one WhatsApp message away.'::text,
-    promise_image_url text DEFAULT '/images/placeholders/brand-story.svg'::text,
+    promise_image_url text DEFAULT '/images/placeholders/brand-story.jpg'::text,
     homepage_slides jsonb DEFAULT '[]'::jsonb,
     announcement_bar_enabled boolean DEFAULT false,
     announcement_text text,
@@ -508,7 +508,7 @@ CREATE TABLE public.app_settings (
     promise_cta_href text DEFAULT '/products?sort=new'::text,
     promise_secondary_cta_label text DEFAULT 'Our Story'::text,
     promise_secondary_cta_href text DEFAULT '/about'::text,
-    category_showcase jsonb DEFAULT jsonb_build_object('sectionTitle', 'Shop by Category', 'mode', 'categories_only', 'promoCard', jsonb_build_object('name', 'Under ₹999', 'href', '/products?maxPrice=999', 'description', 'Chargers, cables, cases and everyday add-ons under ₹999.', 'image', '/images/placeholders/cat-accessories.svg'), 'customCards', '[]'::jsonb)
+    category_showcase jsonb DEFAULT jsonb_build_object('sectionTitle', 'Shop by Category', 'mode', 'categories_only', 'promoCard', jsonb_build_object('name', 'Under ₹999', 'href', '/products?maxPrice=999', 'description', 'Chargers, cables, cases and everyday add-ons under ₹999.', 'image', '/images/placeholders/cat-accessories.jpg'), 'customCards', '[]'::jsonb)
 );
 
 --
@@ -2459,8 +2459,8 @@ update public.app_settings set
       'description', 'Smartphones, earbuds, smartwatches, chargers and accessories, sealed, genuine and shipped fast across India.',
       'ctaLabel', 'Shop Gadgets', 'ctaHref', '/products',
       'secondaryCtaLabel', 'Categories', 'secondaryCtaHref', '/category',
-      'imageUrl', '/images/placeholders/hero-editorial.svg',
-      'mobileImageUrl', '/images/placeholders/hero-editorial.svg'
+      'imageUrl', '/images/placeholders/hero-editorial.jpg',
+      'mobileImageUrl', '/images/placeholders/hero-editorial.jpg'
     ),
     jsonb_build_object(
       'id', 'hero-2', 'badgeText', 'NEW ARRIVALS',
@@ -2468,19 +2468,19 @@ update public.app_settings set
       'description', 'True-wireless earbuds and Bluetooth speakers with deep bass, clear calls and fast charging.',
       'ctaLabel', 'Explore Audio', 'ctaHref', '/category/audio',
       'secondaryCtaLabel', 'Categories', 'secondaryCtaHref', '/category',
-      'imageUrl', '/images/placeholders/new-arrivals-banner.svg',
-      'mobileImageUrl', '/images/placeholders/new-arrivals-banner.svg'
+      'imageUrl', '/images/placeholders/new-arrivals-banner.jpg',
+      'mobileImageUrl', '/images/placeholders/new-arrivals-banner.jpg'
     )
   )
 where homepage_slides is null or homepage_slides = '[]'::jsonb;
 
 -- Starter categories (edit or delete in the admin)
 insert into public.categories (name, slug, sort_order, image_url, banner_kicker, banner_title, banner_description) values
-  ('Smartphones',      'smartphones', 10, '/images/placeholders/cat-smartphones.svg', 'gadget.ivo', 'Smartphones',      'Latest smartphones and refurbished flagships, checked, sealed and backed by warranty.'),
-  ('Audio',            'audio',       20, '/images/placeholders/cat-audio.svg',       'gadget.ivo', 'Audio',            'True-wireless earbuds, neckbands and Bluetooth speakers with deep bass and all-day battery.'),
-  ('Wearables',        'wearables',   30, '/images/placeholders/cat-wearables.svg',   'gadget.ivo', 'Wearables',        'Smartwatches and fitness bands that track your health, workouts and notifications.'),
-  ('Chargers & Power', 'power',       40, '/images/placeholders/cat-power.svg',       'gadget.ivo', 'Chargers & Power', 'Fast chargers, power banks and cables that keep every device topped up.'),
-  ('Accessories',      'accessories', 50, '/images/placeholders/cat-accessories.svg', 'gadget.ivo', 'Accessories',      'Cases, screen guards, stands and everyday add-ons for your phone and laptop.')
+  ('Smartphones',      'smartphones', 10, '/images/placeholders/cat-smartphones.jpg', 'gadget.ivo', 'Smartphones',      'Latest smartphones and refurbished flagships, checked, sealed and backed by warranty.'),
+  ('Audio',            'audio',       20, '/images/placeholders/cat-audio.jpg',       'gadget.ivo', 'Audio',            'True-wireless earbuds, neckbands and Bluetooth speakers with deep bass and all-day battery.'),
+  ('Wearables',        'wearables',   30, '/images/placeholders/cat-wearables.jpg',   'gadget.ivo', 'Wearables',        'Smartwatches and fitness bands that track your health, workouts and notifications.'),
+  ('Chargers & Power', 'power',       40, '/images/placeholders/cat-power.jpg',       'gadget.ivo', 'Chargers & Power', 'Fast chargers, power banks and cables that keep every device topped up.'),
+  ('Accessories',      'accessories', 50, '/images/placeholders/cat-accessories.jpg', 'gadget.ivo', 'Accessories',      'Cases, screen guards, stands and everyday add-ons for your phone and laptop.')
 on conflict (slug) do nothing;
 
 

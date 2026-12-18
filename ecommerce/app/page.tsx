@@ -97,7 +97,7 @@ export default async function Home() {
 
   const bestsellers = products;
   const storyImage =
-    bannerSettings.promiseImageUrl || '/images/placeholders/brand-story.svg';
+    bannerSettings.promiseImageUrl || '/images/placeholders/brand-story.jpg';
 
   return (
     <>
