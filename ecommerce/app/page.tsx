@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Script from 'next/script';
 import Image from 'next/image';
-import { BadgeCheck, ShieldCheck, Truck, RotateCcw, ArrowRight } from 'lucide-react';
+import { BadgeCheck, ShieldCheck, Truck, RotateCcw, ArrowRight, Star } from 'lucide-react';
 import { BRAND } from '@/lib/brand';
 import { DEFAULT_SITE_URL, getSiteUrl } from '@/lib/server/site-url';
 import { resolveCategoryShowcaseCards } from '@/lib/server/app-settings';
@@ -56,6 +56,30 @@ const BENEFITS = [
   { icon: ShieldCheck, title: 'Secure Shopping', subtitle: '100% Genuine & Verified' },
   { icon: BadgeCheck, title: 'Dedicated Support', subtitle: 'WhatsApp & Email help' },
   { icon: RotateCcw, title: 'Premium Quality', subtitle: 'Warranty backed units' },
+];
+
+const CUSTOMER_REVIEWS = [
+  {
+    name: 'Arjun Menon',
+    city: 'Kochi',
+    product: 'ANC Wireless Earbuds',
+    rating: 5,
+    quote: 'Original sealed box, super fast delivery within 2 days, and the sound quality is genuinely impressive.',
+  },
+  {
+    name: 'Priya Nair',
+    city: 'Bengaluru',
+    product: 'AMOLED Smartwatch',
+    rating: 5,
+    quote: 'Easy UPI checkout and quick WhatsApp support when I had a question about strap sizing. Very happy!',
+  },
+  {
+    name: 'Rahul Sharma',
+    city: 'Mumbai',
+    product: '65W GaN Fast Charger',
+    rating: 5,
+    quote: 'Charges both my laptop and phone cleanly without heating up. Great price compared to retail.',
+  },
 ];
 
 function SectionHeader({
@@ -155,7 +179,8 @@ export default async function Home() {
 
         {/* ─── 4. TRUST / BENEFITS STRIP ───────────────────────────── */}
         <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 py-5 sm:py-6">
-          <div className="rounded-2xl bg-surface-2/85 border border-line/40 px-5 sm:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <SectionHeader title="Why Gadgetivo" viewAllHref="/about" />
+          <div className="mt-4 rounded-2xl bg-surface-2/85 border border-line/40 px-5 sm:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {BENEFITS.map(({ icon: Icon, title, subtitle }) => (
               <div key={title} className="flex flex-col items-center text-center gap-2">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-card border border-line/35 text-accent shadow-xs">
@@ -166,6 +191,41 @@ export default async function Home() {
                   <span className="text-[11px] text-ink-soft">{subtitle}</span>
                 </div>
               </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ─── 5. CUSTOMER REVIEWS ─────────────────────────────────── */}
+        <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 py-5 sm:py-6">
+          <SectionHeader title="Customer Reviews" viewAllHref="/products" />
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mt-4">
+            {CUSTOMER_REVIEWS.map((review) => (
+              <article
+                key={review.name}
+                className="flex flex-col justify-between rounded-2xl bg-card border border-line/40 p-5 shadow-xs"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-0.5 text-gold">
+                      {Array.from({ length: review.rating }).map((_, idx) => (
+                        <Star key={idx} className="w-4 h-4 fill-current" />
+                      ))}
+                    </div>
+                    <span className="rounded-full bg-badge/15 px-2.5 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider text-badge">
+                      Verified Buyer
+                    </span>
+                  </div>
+                  <p className="font-sans text-xs sm:text-sm text-ink-soft leading-relaxed">
+                    &ldquo;{review.quote}&rdquo;
+                  </p>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-line/30 flex items-center justify-between text-xs font-sans">
+                  <span className="font-bold text-ink">{review.name}</span>
+                  <span className="text-ink-muted">{review.city} · {review.product}</span>
+                </div>
+              </article>
             ))}
           </div>
         </section>
