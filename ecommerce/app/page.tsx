@@ -118,12 +118,12 @@ export default async function Home() {
             viewAllHref="/category"
           />
 
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-4 sm:gap-6 mt-5">
+          <div className="flex items-start gap-3.5 sm:gap-6 mt-5 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {collectionCards.map((cat) => (
               <Link
                 key={cat.name}
                 href={cat.href}
-                className="group flex flex-col items-center text-center min-w-0 transition-transform duration-300 hover:-translate-y-0.5"
+                className="group flex flex-col items-center text-center w-[27%] min-w-[27%] sm:w-auto sm:min-w-[120px] lg:flex-1 shrink-0 snap-start transition-transform duration-300 hover:-translate-y-0.5"
               >
                 <div className="relative h-20 w-20 sm:h-24 sm:w-24 overflow-hidden rounded-full bg-card border border-line/45 shadow-xs transition-all duration-300 group-hover:border-accent group-hover:shadow-sm">
                   <Image
@@ -142,9 +142,9 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* ─── 3. OUR PRODUCTS ─────────────────────────────────────── */}
+        {/* ─── 3. BESTSELLERS ──────────────────────────────────────── */}
         <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 pt-6 sm:pt-8 pb-4">
-          <SectionHeader title="Our Products" viewAllHref="/products" />
+          <SectionHeader title="Bestsellers" viewAllHref="/products" />
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 mt-4">
             {bestsellers.map((product) => (

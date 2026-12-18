@@ -46,10 +46,10 @@ export function Footer() {
               <Image
                 src="/logo.png"
                 alt={BRAND.name}
-                width={202}
-                height={101}
+                width={260}
+                height={130}
                 unoptimized
-                className="h-11 w-auto object-contain brightness-0 invert"
+                className="h-14 sm:h-16 w-auto object-contain brightness-0 invert"
               />
             </Link>
 

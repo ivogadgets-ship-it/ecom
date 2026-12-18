@@ -343,14 +343,14 @@ export function Navbar({ announcement }: NavbarProps) {
 }
 
 function BrandLockup({ size, priority = false }: { size: 'sm' | 'lg'; priority?: boolean }) {
-  const logoSize = size === 'lg' ? 'h-8 sm:h-11 w-auto' : 'h-8 w-auto';
+  const logoSize = size === 'lg' ? 'h-11 sm:h-14 w-auto' : 'h-10 w-auto';
   return (
     <span className="flex items-center gap-2.5">
       <Image
         src="/logo.png"
         alt={BRAND.name}
-        width={160}
-        height={44}
+        width={220}
+        height={60}
         priority={priority}
         unoptimized
         className={`${logoSize} object-contain`}
