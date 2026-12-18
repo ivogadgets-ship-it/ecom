@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
 import { NoticeBanner } from '@/components/ui/NoticeBanner';
 import { UnboxingVideoModal } from '@/components/modals/UnboxingVideoModal';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
 type OrderItem = {
   title: string;
@@ -365,11 +366,35 @@ function OrdersPageContent() {
           </h1>
         </div>
 
-        {checkoutBanner && (
+        {checkoutStatus === 'paid' ? (
+          <div className="mb-8 rounded-3xl border border-badge/30 bg-card p-8 sm:p-10 text-center shadow-xs">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-badge text-white shadow-sm">
+              <CheckCircle2 className="h-8 w-8" />
+            </div>
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold text-ink">
+              Order Placed Successfully!
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm font-sans text-ink-soft max-w-md mx-auto">
+              {highlightedOrderId ? `Your order #${highlightedOrderId.slice(0, 8).toUpperCase()} has been placed. ` : ''}
+              {codBalance
+                ? `COD advance received. Pay ₹${Math.round(codBalance).toLocaleString('en-IN')} to the courier on delivery.`
+                : 'Payment confirmed. Please record an unboxing video when you open the parcel.'}
+            </p>
+            <div className="mt-5 flex justify-center">
+              <a
+                href="#orders-list"
+                className="inline-flex items-center gap-2 rounded-full bg-accent hover:bg-accent-strong text-white px-7 py-3 text-xs sm:text-sm font-sans font-semibold transition-all shadow-sm"
+              >
+                <span>Track Order</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+        ) : checkoutBanner ? (
           <NoticeBanner tone={checkoutBannerTone} className="mb-8">
             {checkoutBanner}
           </NoticeBanner>
-        )}
+        ) : null}
 
         {orderNotice && (
           <NoticeBanner
@@ -399,7 +424,7 @@ function OrdersPageContent() {
             </Link>
           </div>
         ) : (
-          <div className="space-y-5">
+          <div id="orders-list" className="space-y-5">
             {orders.map((order) => (
               <div
                 key={order.id}

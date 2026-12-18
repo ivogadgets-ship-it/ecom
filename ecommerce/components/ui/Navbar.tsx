@@ -97,7 +97,7 @@ export function Navbar({ announcement }: NavbarProps) {
               : 'bg-surface py-3.5 sm:py-4'
           )}
         >
-          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-12">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12">
             {/* Left: Brand Logo & Mobile Trigger */}
             <div className="flex items-center gap-3 sm:gap-4 shrink-0">
               <button
@@ -113,68 +113,83 @@ export function Navbar({ announcement }: NavbarProps) {
                 href="/"
                 className="group flex items-center leading-none transition-opacity hover:opacity-90"
               >
-<BrandLockup size="lg" priority />
+                <BrandLockup size="lg" priority />
               </Link>
             </div>
 
-            {/* Center: Editorial Navigation Links */}
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-8">
+            {/* Center: Navigation Links */}
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-2">
+              <Link
+                href="/"
+                aria-current={pathname === '/' ? 'page' : undefined}
+                className={cn(
+                  'rounded-full px-4 py-1.5 text-[13px] font-sans font-semibold transition-colors',
+                  pathname === '/'
+                    ? 'bg-accent text-white'
+                    : 'text-ink hover:text-accent hover:bg-surface-2'
+                )}
+              >
+                Home
+              </Link>
+
               <Link
                 href="/products"
                 aria-current={pathname === '/products' ? 'page' : undefined}
                 className={cn(
-                  'text-[13px] font-sans font-medium text-ink hover:text-accent transition-colors py-2',
-                  pathname === '/products' && 'text-accent underline underline-offset-4'
+                  'rounded-full px-4 py-1.5 text-[13px] font-sans font-semibold transition-colors',
+                  pathname === '/products'
+                    ? 'bg-accent text-white'
+                    : 'text-ink hover:text-accent hover:bg-surface-2'
                 )}
               >
-                Shop
-              </Link>
-
-              <Link
-                href="/products?sort=new"
-                className="text-[13px] font-sans font-medium text-ink hover:text-accent transition-colors py-2"
-              >
-                New Arrivals
-              </Link>
-
-              <Link
-                href="/products?sort=featured"
-                className="text-[13px] font-sans font-medium text-ink hover:text-accent transition-colors py-2"
-              >
-                Bestsellers
-              </Link>
-
-              <Link
-                href="/orders"
-                aria-current={pathname === '/orders' ? 'page' : undefined}
-                className={cn(
-                  'whitespace-nowrap text-[13px] font-sans font-medium text-ink hover:text-accent transition-colors py-2',
-                  pathname === '/orders' && 'text-accent underline underline-offset-4'
-                )}
-              >
-                Track Your Order
+                Products
               </Link>
 
               <Link
                 href="/about"
                 aria-current={pathname === '/about' ? 'page' : undefined}
                 className={cn(
-                  'text-[13px] font-sans font-medium text-ink hover:text-accent transition-colors py-2',
-                  pathname === '/about' && 'text-accent underline underline-offset-4'
+                  'rounded-full px-4 py-1.5 text-[13px] font-sans font-semibold transition-colors',
+                  pathname === '/about'
+                    ? 'bg-accent text-white'
+                    : 'text-ink hover:text-accent hover:bg-surface-2'
                 )}
               >
                 About
               </Link>
+
+              <Link
+                href="/contact"
+                aria-current={pathname === '/contact' ? 'page' : undefined}
+                className={cn(
+                  'rounded-full px-4 py-1.5 text-[13px] font-sans font-semibold transition-colors',
+                  pathname === '/contact'
+                    ? 'bg-accent text-white'
+                    : 'text-ink hover:text-accent hover:bg-surface-2'
+                )}
+              >
+                Contact
+              </Link>
             </nav>
 
-            {/* Right: Utility Icons */}
-            <div className="flex items-center gap-4 sm:gap-5 shrink-0">
+            {/* Right: Inline Search Pill + Utility Icons */}
+            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                title="Search collection"
-                aria-label="Search collection"
-                className="text-ink hover:text-accent transition-colors p-1"
+                className="hidden md:flex items-center gap-2 rounded-full border border-line/60 bg-surface-2/70 hover:bg-card px-4 py-1.5 text-xs font-sans text-ink-muted hover:text-ink transition-colors w-48 lg:w-56"
+                aria-label="Search products"
+              >
+                <Search className="w-3.5 h-3.5 text-ink-muted shrink-0" />
+                <span className="truncate">Search products...</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                title="Search products"
+                aria-label="Search products"
+                className="md:hidden text-ink hover:text-accent transition-colors p-1"
               >
                 <Search className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.75]" />
               </button>
@@ -328,27 +343,18 @@ export function Navbar({ announcement }: NavbarProps) {
 }
 
 function BrandLockup({ size, priority = false }: { size: 'sm' | 'lg'; priority?: boolean }) {
-  const icon = size === 'lg' ? 'h-10 w-10 sm:h-11 sm:w-11' : 'h-9 w-9';
+  const logoSize = size === 'lg' ? 'h-10 sm:h-11 w-auto' : 'h-9 w-auto';
   return (
     <span className="flex items-center gap-2.5">
       <Image
-        src="/android-chrome-192x192.png"
-        alt=""
-        width={44}
+        src="/logo.png"
+        alt={BRAND.name}
+        width={160}
         height={44}
         priority={priority}
-        className={`${icon} rounded-lg`}
+        unoptimized
+        className={`${logoSize} object-contain`}
       />
-      <span className="flex flex-col leading-none">
-        <span className={`${size === 'lg' ? 'text-xl sm:text-2xl' : 'text-lg'} font-extrabold tracking-tight neon-text`}>
-          {BRAND.name}
-        </span>
-        {size === 'lg' ? (
-          <span className="hidden sm:block mt-1 text-[10px] font-medium tracking-[0.08em] text-ink-soft">
-            {BRAND.tagline}
-          </span>
-        ) : null}
-      </span>
     </span>
   );
 }

@@ -1,41 +1,31 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Instagram, Mail, Truck } from 'lucide-react';
+import { Instagram, Mail, Send, MessageCircle } from 'lucide-react';
 import { AnalyticsPreferencesButton } from './AnalyticsPreferencesButton';
 import { BRAND, whatsappLink } from '@/lib/brand';
 
-const SHOP_LINKS = [
-  { href: '/products', label: 'Shop All Gadgets' },
-  { href: '/category/smartphones', label: 'Smartphones' },
-  { href: '/category/audio', label: 'Earbuds & Speakers' },
-  { href: '/category/wearables', label: 'Smartwatches & Bands' },
-  { href: '/category/power', label: 'Chargers & Power Banks' },
-  { href: '/category/accessories', label: 'Accessories' },
-];
-
-const ABOUT_LINKS = [
-  { href: '/about', label: 'About gadget.ivo' },
-  { href: '/about#genuine', label: 'Genuine Products' },
-  { href: '/about#warranty', label: 'Warranty Support' },
+const QUICK_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/products', label: 'Products' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
 ];
 
 const CARE_LINKS = [
-  { href: '/contact', label: 'Contact Support' },
-  { href: '/orders', label: 'Track Your Order' },
-  { href: '/shipping-policy', label: 'Shipping & Delivery' },
-  { href: '/refund-policy', label: 'Returns & Replacements' },
-  { href: '/terms-of-service', label: 'Terms of Service' },
-  { href: '/privacy-policy', label: 'Privacy Policy' },
+  { href: '/orders', label: 'Track Order' },
+  { href: '/shipping-policy', label: 'Shipping Policy' },
+  { href: '/refund-policy', label: 'Returns & Refunds' },
+  { href: '/contact', label: 'Support' },
 ];
 
 function LinkColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div className="space-y-4">
-      <h4 className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-ink neon-text">{title}</h4>
-      <ul className="space-y-2.5 font-sans text-xs text-ink-soft">
+      <h4 className="font-sans text-xs font-bold uppercase tracking-[0.14em] text-white">{title}</h4>
+      <ul className="space-y-2.5 font-sans text-xs text-white/75">
         {links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className="hover:text-ink transition-colors">
+          <li key={link.href + link.label}>
+            <Link href={link.href} className="hover:text-white transition-colors">
               {link.label}
             </Link>
           </li>
@@ -47,77 +37,101 @@ function LinkColumn({ title, links }: { title: string; links: { href: string; la
 
 export function Footer() {
   return (
-    <footer className="mt-10 border-t border-line/30 bg-surface text-ink">
+    <footer className="mt-12 bg-[#0f2942] text-white">
       <div className="max-w-7xl mx-auto py-12 px-6 lg:px-12">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-10 lg:gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
           {/* Brand Column */}
-          <div className="md:col-span-2 space-y-4">
-            <Link href="/" className="inline-block">
+          <div className="md:col-span-4 space-y-4">
+            <Link href="/" className="inline-flex items-center">
               <Image
                 src="/logo.png"
                 alt={BRAND.name}
                 width={202}
-                height={108}
-                className="h-16 sm:h-20 w-auto object-contain"
+                height={101}
+                unoptimized
+                className="h-11 w-auto object-contain brightness-0 invert"
               />
             </Link>
 
-            <p className="font-sans text-xs sm:text-sm text-ink-soft max-w-sm leading-relaxed">
+            <p className="font-sans text-xs sm:text-sm text-white/75 max-w-xs leading-relaxed">
               {BRAND.tagline}. Genuine, warranty-backed gadgets delivered across India.
             </p>
+          </div>
 
-            <div className="pt-2 flex flex-col gap-3 font-sans text-xs text-ink">
+          <div className="md:col-span-2">
+            <LinkColumn title="Quick Links" links={QUICK_LINKS} />
+          </div>
+
+          <div className="md:col-span-2">
+            <LinkColumn title="Customer Care" links={CARE_LINKS} />
+          </div>
+
+          {/* Stay Connected */}
+          <div className="md:col-span-4 space-y-4">
+            <h4 className="font-sans text-xs font-bold uppercase tracking-[0.14em] text-white">
+              Stay Connected
+            </h4>
+
+            <div className="flex items-center gap-3">
               <a
                 href={BRAND.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 hover:text-accent transition-colors w-fit"
+                aria-label="Instagram"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 text-white/85 hover:bg-white/10 hover:text-white transition-colors"
               >
                 <Instagram className="w-4 h-4" />
-                <span className="tracking-wide">{BRAND.instagram} on Instagram</span>
               </a>
               <a
                 href={whatsappLink()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 hover:text-accent transition-colors w-fit"
+                aria-label="WhatsApp"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 text-white/85 hover:bg-white/10 hover:text-white transition-colors"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                </svg>
-                <span className="tracking-wide">{BRAND.whatsappDisplay} (WhatsApp Support)</span>
+                <MessageCircle className="w-4 h-4" />
               </a>
               <a
                 href={`mailto:${BRAND.email}`}
-                className="flex items-center gap-2.5 hover:text-accent transition-colors w-fit"
+                aria-label="Email"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 text-white/85 hover:bg-white/10 hover:text-white transition-colors"
               >
                 <Mail className="w-4 h-4" />
-                <span className="tracking-wide">{BRAND.email}</span>
               </a>
-              <span className="flex items-center gap-2.5 w-fit">
-                <Truck className="w-4 h-4" />
-                <span className="tracking-wide">Pan-India Express Delivery</span>
-              </span>
             </div>
-          </div>
 
-          <LinkColumn title="Shop" links={SHOP_LINKS} />
-          <LinkColumn title="Why gadget.ivo" links={ABOUT_LINKS} />
-          <LinkColumn title="Customer Care" links={CARE_LINKS} />
+            <form
+              action="/contact"
+              method="get"
+              className="flex items-center overflow-hidden rounded-lg bg-white/10 border border-white/20 max-w-xs"
+            >
+              <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                aria-label="Enter your email"
+                className="w-full bg-transparent px-3.5 py-2 text-xs text-white placeholder:text-white/55 outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Subscribe"
+                className="bg-white text-[#0f2942] px-3 py-2.5 hover:bg-white/90 transition-colors shrink-0"
+              >
+                <Send className="w-3.5 h-3.5" />
+              </button>
+            </form>
+          </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-14 pt-8 border-t border-line/30 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-sans text-ink-soft">
-          <p>&copy; {new Date().getFullYear()} {BRAND.name}. {BRAND.tagline}. All rights reserved.</p>
+        <div className="mt-10 pt-6 border-t border-white/15 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-sans text-white/70">
+          <p>&copy; {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-6">
-            <Link href="/privacy-policy" className="hover:text-ink transition-colors">
-              Privacy
+            <Link href="/privacy-policy" className="hover:text-white transition-colors">
+              Privacy Policy
             </Link>
-            <Link href="/terms-of-service" className="hover:text-ink transition-colors">
-              Terms
-            </Link>
-            <Link href="/refund-policy" className="hover:text-ink transition-colors">
-              Returns
+            <Link href="/terms-of-service" className="hover:text-white transition-colors">
+              Terms &amp; Conditions
             </Link>
             <AnalyticsPreferencesButton />
           </div>

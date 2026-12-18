@@ -218,8 +218,7 @@ function validateForm(form: CheckoutForm) {
   if (!form.email.trim()) errors.email = 'Enter your email';
   else if (!isValidEmail(form.email)) errors.email = 'Enter a valid email';
 
-  if (!form.firstName.trim()) errors.firstName = 'Enter a first name';
-  if (!form.lastName.trim()) errors.lastName = 'Enter a last name';
+  if (!form.firstName.trim()) errors.firstName = 'Enter your full name';
   if (!form.address.trim()) errors.address = 'Enter an address';
   if (!form.city.trim()) errors.city = 'Enter a city';
   if (!form.state.trim()) errors.state = 'Select a state';
@@ -269,6 +268,7 @@ export default function CheckoutPage() {
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [pincodeLookingUp, setPincodeLookingUp] = useState(false);
 
   const [savedAddresses, setSavedAddresses] = useState<CustomerAddress[]>([]);
   const [savedAddressesLoading, setSavedAddressesLoading] = useState(false);
@@ -285,6 +285,42 @@ export default function CheckoutPage() {
   const [submitted, setSubmitted] = useState(false);
   const [saveInfo, setSaveInfo] = useState(true);
   const [paymentMode, setPaymentMode] = useState<PaymentMode>('prepaid');
+
+  // Auto-fill city & state when a 6-digit Indian PIN code is entered.
+  useEffect(() => {
+    const pin = formData.pincode.trim();
+    if (!/^\d{6}$/.test(pin)) return;
+
+    let cancelled = false;
+    setPincodeLookingUp(true);
+
+    fetch(`https://api.postalpincode.in/pincode/${pin}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: Array<{ Status?: string; PostOffice?: Array<{ District?: string; State?: string }> }> | null) => {
+        if (cancelled || !Array.isArray(data) || data[0]?.Status !== 'Success') return;
+        const office = data[0]?.PostOffice?.[0];
+        if (!office) return;
+        const matchedState = INDIA_STATES.find(
+          (s) => s.toLowerCase() === (office.State || '').trim().toLowerCase()
+        );
+        setFormData((prev) => {
+          if (prev.pincode.trim() !== pin) return prev;
+          return {
+            ...prev,
+            city: prev.city.trim() ? prev.city : (office.District || prev.city),
+            state: prev.state.trim() ? prev.state : (matchedState || prev.state),
+          };
+        });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setPincodeLookingUp(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [formData.pincode]);
 
   const checkoutTokenRef = useRef<string | null>(null);
   // True once details were restored from a recovery link or a previous visit,
@@ -692,8 +728,8 @@ export default function CheckoutPage() {
       : !paymentsEnabled
         ? 'Payments unavailable'
         : isCod
-          ? `Pay ${formatMoney(codSplit.advance)} advance · Place COD order`
-          : `Pay now · ${formatMoney(orderTotal)}`;
+          ? `Place COD Order · Pay ${formatMoney(codSplit.advance)} →`
+          : `Place Order · ${formatMoney(orderTotal)} →`;
   const isPayDisabled = loading || !checkoutConfigLoaded || !paymentsEnabled;
 
   const openAddAddressModal = () => {
@@ -1004,19 +1040,19 @@ export default function CheckoutPage() {
       <div className="mt-6 border-t border-line/40 pt-5">
         {appliedDiscount ? (
           <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 py-1.5 pl-3 pr-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-badge/35 bg-badge/10 py-1.5 pl-3 pr-1.5 text-xs font-semibold uppercase tracking-wider text-badge">
               <Tag className="h-3.5 w-3.5" />
               {appliedDiscount.code}
               <button
                 type="button"
                 aria-label={`Remove discount code ${appliedDiscount.code}`}
                 onClick={() => setAppliedDiscount(null)}
-                className="rounded-full p-1 transition-colors hover:bg-emerald-500/15"
+                className="rounded-full p-1 transition-colors hover:bg-badge/15"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </span>
-            <span className="text-xs font-medium text-emerald-300">You save {formatMoney(discountAmount)}</span>
+            <span className="text-xs font-semibold text-badge">You save {formatMoney(discountAmount)}</span>
           </div>
         ) : (
           <>
@@ -1065,9 +1101,9 @@ export default function CheckoutPage() {
           <span className="font-semibold text-ink tabular-nums">{formatMoney(total)}</span>
         </div>
         {appliedDiscount && (
-          <div className="flex justify-between text-emerald-300">
+          <div className="flex justify-between text-badge font-medium">
             <span>Discount</span>
-            <span className="tabular-nums font-medium">-{formatMoney(discountAmount)}</span>
+            <span className="tabular-nums font-semibold">-{formatMoney(discountAmount)}</span>
           </div>
         )}
         <div className="flex justify-between text-ink-soft">
@@ -1117,229 +1153,248 @@ export default function CheckoutPage() {
         {summaryOpen && <div className="mx-auto max-w-7xl px-4 pb-6">{orderSummary}</div>}
       </div>
 
-      <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-10 pb-36 pt-6 md:py-12 lg:pb-16">
-        <Link href="/cart" className="mb-6 flex items-center gap-2 text-xs font-sans font-medium text-ink-soft transition-colors hover:text-accent md:mb-8">
-          <ArrowLeft className="w-4 h-4" strokeWidth={1.5} /> Return to cart
-        </Link>
+      <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-10 pb-36 pt-6 md:py-10 lg:pb-16">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <Link href="/cart" className="inline-flex items-center gap-2 text-xs font-sans font-semibold text-accent transition-colors hover:text-accent-strong">
+            <ArrowLeft className="w-4 h-4" strokeWidth={1.75} /> Back to Cart
+          </Link>
+          {!user && (
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              className="text-xs font-sans font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-strong"
+            >
+              Already have an account? Log in
+            </button>
+          )}
+        </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
-          <form
-            noValidate
-            className="space-y-10 font-sans text-sm"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void handleCheckout();
-            }}
-          >
+        <form
+          noValidate
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 font-sans text-sm"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleCheckout();
+          }}
+        >
+          {/* Left Card: Customer & Delivery Details */}
+          <div className="lg:col-span-7 space-y-6 rounded-2xl border border-line/45 bg-card p-5 sm:p-8 shadow-xs h-max">
             {checkoutNotice && (
               <NoticeBanner tone={checkoutNotice.tone} onDismiss={() => setCheckoutNotice(null)}>
                 {checkoutNotice.text}
               </NoticeBanner>
             )}
 
-            {/* Contact */}
-            <section>
-              <div className="mb-4 flex items-baseline justify-between gap-4">
-                <h2 className="text-xl font-heading text-ink">Contact</h2>
-                {!user && (
-                  <button
-                    type="button"
-                    onClick={() => setAuthModalOpen(true)}
-                    className="text-xs font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-strong"
-                  >
-                    Log in
-                  </button>
-                )}
-              </div>
-              <label htmlFor="checkout-email" className="sr-only">Email</label>
-              <input
-                id="checkout-email"
-                {...fieldProps('email')}
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="Email"
-              />
-              {renderFieldError('email')}
-              <p className="mt-2 text-xs text-ink-soft">Your order confirmation and invoice will be sent here.</p>
-            </section>
+            <div className="flex items-center justify-between border-b border-line/35 pb-3">
+              <h1 className="text-xl sm:text-2xl font-heading font-bold text-ink">Customer Details</h1>
+              <span className="text-[11px] font-medium text-ink-soft">Fast 1-step checkout</span>
+            </div>
 
-            {/* Delivery */}
-            <section>
-              <h2 className="mb-4 text-xl font-heading text-ink">Delivery</h2>
+            {user && (
+              <div className="space-y-3">
+                {savedAddressesError ? <p className="text-sm text-red-500">{savedAddressesError}</p> : null}
 
-              {user && (
-                <div className="mb-5 space-y-3">
-                  {savedAddressesError ? <p className="text-sm text-red-400">{savedAddressesError}</p> : null}
-
-                  {savedAddressesLoading ? (
-                    <p className="text-ink-soft">Loading saved addresses...</p>
-                  ) : (
-                    savedAddresses.map((address) => (
-                      <div
-                        key={address.id}
-                        className={`flex items-start justify-between gap-4 rounded-2xl border p-4 transition-colors ${
-                          selectedAddressId === address.id ? 'border-accent bg-surface-2/55' : 'border-line/45 bg-card'
-                        }`}
-                      >
-                        <button type="button" onClick={() => applyAddressToForm(address)} className="flex flex-1 items-start gap-3 text-left">
-                          <span
-                            aria-hidden="true"
-                            className={`mt-1 h-4 w-4 shrink-0 rounded-full border ${
-                              selectedAddressId === address.id ? 'border-[5px] border-accent' : 'border-line'
-                            }`}
-                          />
-                          <span>
-                            <span className="flex flex-wrap items-center gap-2 font-semibold text-ink">
-                              {getEffectiveAddressName(address.fullName, profileFullName)}
-                              {address.isDefault ? (
-                                <span className="rounded-full border border-line/50 bg-surface px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-strong">
-                                  Default
-                                </span>
-                              ) : null}
-                            </span>
-                            <span className="mt-1 block text-ink-soft">
-                              {address.addressLine}, {address.city}, {address.state} {address.pincode}
-                            </span>
-                            <span className="block text-ink-soft">{address.phone}</span>
+                {savedAddressesLoading ? (
+                  <p className="text-xs text-ink-soft">Loading saved addresses...</p>
+                ) : (
+                  savedAddresses.map((address) => (
+                    <div
+                      key={address.id}
+                      className={`flex items-start justify-between gap-4 rounded-xl border p-3.5 transition-colors ${
+                        selectedAddressId === address.id ? 'border-accent bg-surface-2/60' : 'border-line/45 bg-surface/50'
+                      }`}
+                    >
+                      <button type="button" onClick={() => applyAddressToForm(address)} className="flex flex-1 items-start gap-3 text-left">
+                        <span
+                          aria-hidden="true"
+                          className={`mt-1 h-4 w-4 shrink-0 rounded-full border ${
+                            selectedAddressId === address.id ? 'border-[5px] border-accent' : 'border-line'
+                          }`}
+                        />
+                        <span className="text-xs sm:text-sm">
+                          <span className="flex flex-wrap items-center gap-2 font-semibold text-ink">
+                            {getEffectiveAddressName(address.fullName, profileFullName)}
+                            {address.isDefault ? (
+                              <span className="rounded-full bg-badge/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-badge">
+                                Default
+                              </span>
+                            ) : null}
                           </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openEditAddressModal(address)}
-                          className="text-xs font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
-                        >
-                          Edit
-                        </button>
-                      </div>
-                    ))
-                  )}
+                          <span className="mt-0.5 block text-ink-soft">
+                            {address.addressLine}, {address.city}, {address.state} {address.pincode}
+                          </span>
+                          <span className="block text-ink-soft">{address.phone}</span>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditAddressModal(address)}
+                        className="text-xs font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  ))
+                )}
 
-                  <button
-                    type="button"
-                    onClick={openAddAddressModal}
-                    className="text-xs font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
-                  >
-                    + Save a new address to my account
-                  </button>
-                </div>
-              )}
+                <button
+                  type="button"
+                  onClick={openAddAddressModal}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line/60 bg-surface-2/60 px-3.5 py-1.5 text-xs font-semibold text-accent hover:border-accent transition-colors"
+                >
+                  + Add new address
+                </button>
+              </div>
+            )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="col-span-2 rounded-xl border border-line/45 bg-surface-2/45 px-4 py-3 text-ink-soft">
-                  Country/Region: <span className="font-semibold text-ink">India</span>
-                </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <label htmlFor="checkout-first-name" className="sr-only">First name</label>
-                  <input id="checkout-first-name" {...fieldProps('firstName')} autoComplete="given-name" placeholder="First name" />
-                  {renderFieldError('firstName')}
-                </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <label htmlFor="checkout-last-name" className="sr-only">Last name</label>
-                  <input id="checkout-last-name" {...fieldProps('lastName')} autoComplete="family-name" placeholder="Last name" />
-                  {renderFieldError('lastName')}
-                </div>
-                <div className="col-span-2">
-                  <label htmlFor="checkout-address" className="sr-only">Address</label>
-                  <input id="checkout-address" {...fieldProps('address')} autoComplete="address-line1" placeholder="Address (house no., street, area)" />
-                  {renderFieldError('address')}
-                </div>
-                <div className="col-span-2">
-                  <label htmlFor="checkout-apartment" className="sr-only">Apartment, suite, landmark (optional)</label>
-                  <input id="checkout-apartment" {...fieldProps('apartment')} autoComplete="address-line2" placeholder="Apartment, suite, landmark (optional)" />
-                </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <label htmlFor="checkout-city" className="sr-only">City</label>
-                  <input id="checkout-city" {...fieldProps('city')} autoComplete="address-level2" placeholder="City" />
-                  {renderFieldError('city')}
-                </div>
-                <div className="col-span-1">
-                  <label htmlFor="checkout-state" className="sr-only">State</label>
-                  <select id="checkout-state" {...fieldProps('state')} autoComplete="address-level1">
-                    <option value="">State</option>
-                    {INDIA_STATES.map((state) => (
-                      <option key={state} value={state}>{state}</option>
-                    ))}
-                  </select>
-                  {renderFieldError('state')}
-                </div>
-                <div className="col-span-1">
-                  <label htmlFor="checkout-pincode" className="sr-only">PIN code</label>
-                  <input
-                    id="checkout-pincode"
-                    {...fieldProps('pincode')}
-                    inputMode="numeric"
-                    maxLength={6}
-                    autoComplete="postal-code"
-                    placeholder="PIN code"
-                  />
-                  {renderFieldError('pincode')}
-                </div>
-                <div className="col-span-2">
-                  <label htmlFor="checkout-phone" className="sr-only">Phone</label>
-                  <input id="checkout-phone" {...fieldProps('phone')} type="tel" inputMode="tel" autoComplete="tel" placeholder="Phone (for delivery updates)" />
-                  {renderFieldError('phone')}
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="sm:col-span-2">
+                <label htmlFor="checkout-full-name" className="block text-xs font-semibold text-ink mb-1.5">
+                  Full Name *
+                </label>
+                <input
+                  id="checkout-full-name"
+                  name="firstName"
+                  autoComplete="name"
+                  placeholder="Enter your full name"
+                  value={`${formData.firstName}${formData.lastName ? ` ${formData.lastName}` : ''}`}
+                  onChange={(event) => {
+                    const raw = event.target.value;
+                    const parts = raw.trimStart().split(/\s+/);
+                    const firstName = parts[0] || '';
+                    const lastName = parts.slice(1).join(' ');
+                    setSelectedAddressId(null);
+                    setFormData((prev) => ({ ...prev, firstName, lastName }));
+                    if (touched.firstName || submitted) {
+                      setTouched((prev) => ({ ...prev, firstName: true, lastName: true }));
+                    }
+                  }}
+                  onBlur={() => setTouched((prev) => ({ ...prev, firstName: true, lastName: true }))}
+                  aria-invalid={Boolean((touched.firstName || submitted) && errors.firstName)}
+                  className={`${INPUT_CLASS} ${(touched.firstName || submitted) && errors.firstName ? 'border-red-600' : 'border-line/55'}`}
+                />
+                {renderFieldError('firstName')}
               </div>
 
-              <label className="mt-4 flex cursor-pointer items-center gap-3 text-ink-soft">
+              <div>
+                <label htmlFor="checkout-phone" className="block text-xs font-semibold text-ink mb-1.5">
+                  Phone Number *
+                </label>
                 <input
-                  type="checkbox"
-                  checked={saveInfo}
-                  onChange={(event) => setSaveInfo(event.target.checked)}
-                  className="h-4 w-4 rounded border-line accent-accent"
+                  id="checkout-phone"
+                  {...fieldProps('phone')}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="10-digit mobile number"
                 />
-                Save this information for next time
-              </label>
-            </section>
+                {renderFieldError('phone')}
+              </div>
 
-            {/* Shipping method */}
-            <section>
-              <h2 className="mb-4 text-xl font-heading text-ink">Shipping method</h2>
-              {shippingQuote === null ? (
-                <div className="rounded-2xl border border-line/45 bg-surface-2/45 px-4 py-4 text-ink-soft">
-                  Select your state to see the delivery charge. Orders of {formatMoney(shippingSettings.freeShippingThreshold)} and above ship free.
-                </div>
-              ) : (
-                <div className="flex items-center justify-between gap-4 rounded-2xl border border-accent/65 bg-surface-2/55 px-4 py-4">
-                  <span className="flex items-center gap-3">
-                    <Truck className="h-5 w-5 shrink-0 text-accent" strokeWidth={1.5} />
-                    <span>
-                      <span className="block font-semibold text-ink">Standard Delivery</span>
-                      <span className="block text-xs text-ink-soft">
-                        {hasFreeDeliveryItem
-                          ? 'Free delivery applied for a product in your cart · Estimated delivery within 7 days'
-                          : shippingQuote === 0
-                            ? `Free on orders of ${formatMoney(shippingSettings.freeShippingThreshold)} and above · Estimated delivery within 7 days`
-                            : formData.state
-                              ? `Shipping to ${formData.state} · Estimated delivery within 7 days`
-                              : 'Pan-India delivery · Estimated delivery within 7 days'}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="font-semibold text-accent-strong tabular-nums">{shippingLabel}</span>
-                </div>
-              )}
-            </section>
+              <div>
+                <label htmlFor="checkout-email" className="block text-xs font-semibold text-ink mb-1.5">
+                  Email *
+                </label>
+                <input
+                  id="checkout-email"
+                  {...fieldProps('email')}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="For order updates & invoice"
+                />
+                {renderFieldError('email')}
+              </div>
 
-            {/* Payment */}
-            <section>
-              <h2 className="mb-1 text-xl font-heading text-ink">Payment</h2>
-              <p className="mb-4 flex items-center gap-2 text-xs text-ink-soft">
-                <Lock className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} /> All transactions are secure and encrypted.
-              </p>
+              <div className="sm:col-span-2">
+                <label htmlFor="checkout-address" className="block text-xs font-semibold text-ink mb-1.5">
+                  Delivery Address *
+                </label>
+                <input
+                  id="checkout-address"
+                  {...fieldProps('address')}
+                  autoComplete="address-line1"
+                  placeholder="House no., building, street, area"
+                />
+                {renderFieldError('address')}
+              </div>
+
+              <div>
+                <label htmlFor="checkout-pincode" className="block text-xs font-semibold text-ink mb-1.5">
+                  PIN Code * {pincodeLookingUp ? <span className="text-ink-muted font-normal">(Looking up...)</span> : null}
+                </label>
+                <input
+                  id="checkout-pincode"
+                  {...fieldProps('pincode')}
+                  inputMode="numeric"
+                  maxLength={6}
+                  autoComplete="postal-code"
+                  placeholder="6-digit PIN code"
+                />
+                {renderFieldError('pincode')}
+              </div>
+
+              <div>
+                <label htmlFor="checkout-city" className="block text-xs font-semibold text-ink mb-1.5">
+                  City *
+                </label>
+                <input id="checkout-city" {...fieldProps('city')} autoComplete="address-level2" placeholder="City" />
+                {renderFieldError('city')}
+              </div>
+
+              <div>
+                <label htmlFor="checkout-state" className="block text-xs font-semibold text-ink mb-1.5">
+                  State *
+                </label>
+                <select id="checkout-state" {...fieldProps('state')} autoComplete="address-level1">
+                  <option value="">Select state</option>
+                  {INDIA_STATES.map((state) => (
+                    <option key={state} value={state}>{state}</option>
+                  ))}
+                </select>
+                {renderFieldError('state')}
+              </div>
+
+              <div>
+                <label htmlFor="checkout-apartment" className="block text-xs font-semibold text-ink mb-1.5">
+                  Landmark (optional)
+                </label>
+                <input id="checkout-apartment" {...fieldProps('apartment')} autoComplete="address-line2" placeholder="Apartment, suite, landmark" />
+              </div>
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-2.5 text-xs text-ink-soft pt-1">
+              <input
+                type="checkbox"
+                checked={saveInfo}
+                onChange={(event) => setSaveInfo(event.target.checked)}
+                className="h-4 w-4 rounded border-line accent-accent"
+              />
+              Save my details for faster checkout next time
+            </label>
+          </div>
+
+          {/* Right Card: Payment Method + Summary + Place Order */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="rounded-2xl border border-line/45 bg-card p-5 sm:p-7 shadow-xs space-y-5">
+              <div className="flex items-center justify-between border-b border-line/35 pb-3">
+                <h2 className="text-xl font-heading font-bold text-ink">Payment Method</h2>
+                <span className="inline-flex items-center gap-1 text-[11px] text-ink-soft">
+                  <Lock className="h-3.5 w-3.5 text-accent" /> Secure
+                </span>
+              </div>
 
               {isPaymentUnavailable && (
-                <div className="mb-4">
-                  <NoticeBanner tone="error">
-                    Online payments are temporarily unavailable. Please try again later.
-                  </NoticeBanner>
-                </div>
+                <NoticeBanner tone="error">
+                  Online payments are temporarily unavailable. Please try again later.
+                </NoticeBanner>
               )}
 
-              <div role="radiogroup" aria-label="Payment method" className="overflow-hidden rounded-2xl border border-line/60 bg-card shadow-sm">
+              <div role="radiogroup" aria-label="Payment method" className="space-y-3">
                 <label
-                  className={`flex cursor-pointer items-start gap-3 px-4 py-4 transition-colors ${!isCod ? 'bg-surface-2/70' : 'hover:bg-surface-2/40'}`}
+                  className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 transition-colors ${
+                    !isCod ? 'border-accent bg-surface-2/60' : 'border-line/45 hover:bg-surface-2/40'
+                  }`}
                 >
                   <input
                     type="radio"
@@ -1350,17 +1405,20 @@ export default function CheckoutPage() {
                     className="mt-1 h-4 w-4 accent-accent"
                   />
                   <span className="flex-1">
-                    <span className="flex items-center justify-between gap-3">
+                    <span className="flex items-center justify-between gap-2">
                       <span className="flex items-center gap-2 font-semibold text-ink">
-                        <CreditCard className="h-4 w-4 text-accent" strokeWidth={1.5} /> Pay full amount online
+                        <CreditCard className="h-4 w-4 text-accent" strokeWidth={1.5} /> UPI / Cards / Netbanking
                       </span>
-                      <span className="font-semibold tabular-nums text-ink">{formatMoney(orderTotal)}</span>
+                      <span className="font-bold tabular-nums text-ink">{formatMoney(orderTotal)}</span>
                     </span>
-                    <span className="mt-1 block text-xs text-ink-soft">UPI · Cards · Netbanking · Wallets via Razorpay</span>
+                    <span className="mt-0.5 block text-xs text-ink-soft">Instant payment via Razorpay</span>
                   </span>
                 </label>
+
                 <label
-                  className={`flex cursor-pointer items-start gap-3 border-t border-line/40 px-4 py-4 transition-colors ${isCod ? 'bg-surface-2/70' : 'hover:bg-surface-2/40'}`}
+                  className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 transition-colors ${
+                    isCod ? 'border-accent bg-surface-2/60' : 'border-line/45 hover:bg-surface-2/40'
+                  }`}
                 >
                   <input
                     type="radio"
@@ -1371,59 +1429,51 @@ export default function CheckoutPage() {
                     className="mt-1 h-4 w-4 accent-accent"
                   />
                   <span className="flex-1">
-                    <span className="flex items-center justify-between gap-3">
+                    <span className="flex items-center justify-between gap-2">
                       <span className="flex items-center gap-2 font-semibold text-ink">
                         <Banknote className="h-4 w-4 text-accent" strokeWidth={1.5} /> Cash on Delivery
                       </span>
-                      <span className="font-semibold tabular-nums text-ink">{formatMoney(codSplit.advance)} now</span>
+                      <span className="font-bold tabular-nums text-ink">{formatMoney(codSplit.advance)} now</span>
                     </span>
-                    <span className="mt-1 block text-xs leading-relaxed text-ink-soft">
-                      Pay a small advance of {formatMoney(codSplit.advance)} online to confirm the order, and{' '}
-                      {formatMoney(codSplit.balance)} in cash/UPI to the courier on delivery.
+                    <span className="mt-0.5 block text-xs text-ink-soft">
+                      Pay {formatMoney(codSplit.advance)} advance now &amp; {formatMoney(codSplit.balance)} on delivery
                     </span>
                   </span>
                 </label>
-                <p className="border-t border-line/40 px-4 py-4 text-xs leading-relaxed text-ink-soft">
-                  {isCod
-                    ? 'The advance confirms your COD order and is adjusted against your total. A secure Razorpay window opens to pay it.'
-                    : 'After clicking “Pay now”, a secure Razorpay window opens to complete your purchase.'}
-                </p>
+              </div>
+
+              <div className="hidden lg:block border-t border-line/35 pt-4">
+                {orderSummary}
               </div>
 
               <button
                 type="submit"
                 disabled={isPayDisabled}
-                className="mt-8 hidden w-full rounded-full bg-accent py-4 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] text-surface transition-colors hover:bg-accent-strong disabled:opacity-50 lg:block shadow-sm"
+                className="hidden lg:flex w-full items-center justify-center gap-2 rounded-full bg-accent py-4 text-xs sm:text-sm font-semibold text-white transition-all hover:bg-accent-strong disabled:opacity-50 shadow-sm"
               >
                 {payButtonLabel}
               </button>
 
-              <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+              <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-ink-muted">
                 <Link href="/refund-policy" className="underline underline-offset-4 hover:text-accent">Refund policy</Link>
                 <Link href="/shipping-policy" className="underline underline-offset-4 hover:text-accent">Shipping policy</Link>
                 <Link href="/privacy-policy" className="underline underline-offset-4 hover:text-accent">Privacy policy</Link>
-                <Link href="/terms-of-service" className="underline underline-offset-4 hover:text-accent">Terms of service</Link>
+                <Link href="/terms-of-service" className="underline underline-offset-4 hover:text-accent">Terms</Link>
               </p>
-            </section>
-
-            {/* Sticky pay bar on mobile */}
-            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line/45 bg-surface/95 p-4 backdrop-blur-md lg:hidden">
-              <button
-                type="submit"
-                disabled={isPayDisabled}
-                className="w-full rounded-full bg-accent px-4 py-3.5 text-center text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] text-surface transition-colors hover:bg-accent-strong disabled:opacity-50 shadow-sm"
-              >
-                {payButtonLabel}
-              </button>
             </div>
-          </form>
+          </div>
 
-          {/* Order summary (desktop) */}
-          <aside className="sticky top-28 hidden h-max rounded-2xl border border-line/50 bg-surface-2/60 p-7 lg:block shadow-sm">
-            <h2 className="mb-4 border-b border-line/40 pb-4 text-xl font-heading text-ink">Order Summary</h2>
-            {orderSummary}
-          </aside>
-        </div>
+          {/* Sticky pay bar on mobile */}
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line/45 bg-surface/95 p-4 backdrop-blur-md lg:hidden">
+            <button
+              type="submit"
+              disabled={isPayDisabled}
+              className="w-full rounded-full bg-accent px-4 py-3.5 text-center text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-accent-strong disabled:opacity-50 shadow-sm"
+            >
+              {payButtonLabel}
+            </button>
+          </div>
+        </form>
       </div>
 
       <CouponModal

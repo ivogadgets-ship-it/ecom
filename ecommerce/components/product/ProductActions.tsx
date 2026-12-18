@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Heart, Minus, Plus } from 'lucide-react';
 import { AddToCartButton } from './AddToCartButton';
 import { Product } from '@/lib/api/home';
 import { NoticeBanner } from '@/components/ui/NoticeBanner';
+import { useCartStore } from '@/store/cartStore';
 import { useUserStore } from '@/store/userStore';
 import { isProductWishlisted, toggleWishlistProduct } from '@/lib/api/wishlist';
 
@@ -22,6 +24,8 @@ interface ProductActionsProps {
 }
 
 export function ProductActions({ product, isStickyMobile, selectedVariant }: ProductActionsProps) {
+  const router = useRouter();
+  const addItem = useCartStore((state) => state.addItem);
   const { user, setAuthModalOpen } = useUserStore();
   const effectivePrice = selectedVariant?.price ?? product.price;
   const effectiveStock = selectedVariant?.stock ?? product.stock;
@@ -127,58 +131,81 @@ export function ProductActions({ product, isStickyMobile, selectedVariant }: Pro
           </NoticeBanner>
         ) : null}
 
-        <div className="flex items-center justify-between rounded-2xl border border-line/45 bg-card px-4 py-3 font-sans">
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.2em] text-ink-soft">Quantity</div>
-            <div className="mt-1 text-xs sm:text-sm text-ink-soft">
-              {effectiveStock > 0 ? `${effectiveStock} available` : allowPreorder ? 'Available on preorder' : 'Currently unavailable'}
-            </div>
-          </div>
-          <div className="inline-flex items-center rounded-full border border-line/50 bg-surface">
+        <div className="flex items-center gap-3">
+          <div className="inline-flex items-center rounded-full border border-line/60 bg-card px-1">
             <button
               type="button"
               onClick={decrementQuantity}
               disabled={quantity <= 1}
-              className="p-3 text-ink-soft transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+              className="p-2.5 text-ink-soft transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Decrease quantity"
             >
-              <Minus className="h-4 w-4" />
+              <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="min-w-10 text-center text-sm font-semibold text-ink tabular-nums">{quantity}</span>
+            <span className="min-w-8 text-center text-sm font-semibold text-ink tabular-nums">{quantity}</span>
             <button
               type="button"
               onClick={incrementQuantity}
               disabled={quantity >= maxSelectableQuantity}
-              className="p-3 text-ink-soft transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+              className="p-2.5 text-ink-soft transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Increase quantity"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-3.5 w-3.5" />
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={handleWishlist}
+            disabled={wishlistLoading}
+            aria-label={isWishlisted ? 'Saved to wishlist' : 'Add to wishlist'}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
+              isWishlisted ? 'border-accent text-accent bg-surface-2' : 'border-line/60 bg-card text-ink hover:border-accent hover:text-accent'
+            } disabled:opacity-60`}
+          >
+            <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} />
+          </button>
+
+          <span className="text-xs font-sans text-ink-soft">
+            {effectiveStock > 0 ? `${effectiveStock} in stock` : allowPreorder ? 'Preorder' : 'Out of stock'}
+          </span>
         </div>
 
-        <AddToCartButton
-          product={product}
-          selectedSize={null}
-          quantity={quantity}
-          selectedVariantId={effectiveVariantId}
-          selectedVariantPrice={effectivePrice}
-          selectedVariantStock={effectiveStock}
-          selectedVariantAllowPreorder={selectedVariant?.allowPreorder}
-          selectedVariantLabel={selectedVariant?.label}
-          selectedVariantImage={selectedVariant?.image}
-        />
-        <button
-          type="button"
-          onClick={handleWishlist}
-          disabled={wishlistLoading}
-          className={`w-full rounded-full py-3.5 border text-xs font-sans font-semibold tracking-[0.16em] uppercase transition-colors ${isWishlisted ? 'border-accent text-accent bg-surface-2/60' : 'border-line bg-card text-ink hover:bg-surface-2/50'} disabled:opacity-60`}
-        >
-          <span className="inline-flex items-center gap-2">
-            <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} />
-            {wishlistLoading ? 'Saving...' : isWishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
-          </span>
-        </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <AddToCartButton
+            product={product}
+            selectedSize={null}
+            quantity={quantity}
+            selectedVariantId={effectiveVariantId}
+            selectedVariantPrice={effectivePrice}
+            selectedVariantStock={effectiveStock}
+            selectedVariantAllowPreorder={selectedVariant?.allowPreorder}
+            selectedVariantLabel={selectedVariant?.label}
+            selectedVariantImage={selectedVariant?.image}
+          />
+          <button
+            type="button"
+            disabled={effectiveStock === 0 && !allowPreorder}
+            onClick={() => {
+              addItem({
+                id: product.id,
+                slug: product.slug,
+                name: product.name,
+                price: effectivePrice,
+                image: selectedVariant?.image || product.image,
+                quantity,
+                stock: effectiveStock ?? undefined,
+                variantId: effectiveVariantId || undefined,
+                variantLabel: selectedVariant?.label || undefined,
+                is_free_delivery: product.is_free_delivery,
+              });
+              router.push('/checkout');
+            }}
+            className="w-full rounded-full py-3.5 px-6 bg-accent hover:bg-accent-strong text-white text-xs font-sans font-semibold tracking-[0.14em] uppercase transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Buy Now
+          </button>
+        </div>
       </div>
 
       {isStickyMobile && (

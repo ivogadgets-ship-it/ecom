@@ -97,15 +97,15 @@ export function ProductCard({ product }: ProductCardProps) {
             />
           </Link>
 
-          {/* Top-Left Minimal Pill Badges */}
+          {/* Top-Left Olive Discount Pill */}
           <div className="absolute top-2.5 left-2.5 flex flex-col gap-1 z-10 pointer-events-none">
             {discount > 0 && !isSoldOut && (
-              <span className="rounded-full bg-accent text-surface text-[10px] font-sans font-semibold uppercase tracking-[0.1em] px-2.5 py-0.5 shadow-xs">
+              <span className="rounded-full bg-badge text-white text-[10px] font-sans font-bold uppercase tracking-[0.06em] px-2.5 py-0.5 shadow-xs">
                 {discount}% OFF
               </span>
             )}
             {isSoldOut && (
-              <span className="rounded-full bg-ink text-surface text-[10px] font-sans font-semibold uppercase tracking-[0.1em] px-2.5 py-0.5 shadow-xs">
+              <span className="rounded-full bg-ink text-surface text-[10px] font-sans font-bold uppercase tracking-[0.06em] px-2.5 py-0.5 shadow-xs">
                 SOLD OUT
               </span>
             )}
@@ -138,43 +138,42 @@ export function ProductCard({ product }: ProductCardProps) {
             </h3>
           </Link>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mt-1">
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-sans text-sm sm:text-[15px] font-semibold text-ink tabular-nums">
-                ₹{product.price.toLocaleString('en-IN')}
-              </span>
-              {Boolean(product.original_price && product.original_price > product.price) && (
-                <span className="font-sans text-[11px] text-ink-muted line-through tabular-nums">
-                  ₹{product.original_price!.toLocaleString('en-IN')}
-                </span>
-              )}
+          {(product.rating ?? 0) > 0 && (
+            <div className="flex items-center gap-1 text-[11px] font-sans text-ink-soft mt-1">
+              <Star className="w-3.5 h-3.5 fill-gold text-gold shrink-0" />
+              <span className="font-semibold text-ink">{product.rating}</span>
+              {product.review_count ? <span className="text-ink-muted">({product.review_count} reviews)</span> : null}
             </div>
-            {(product.rating ?? 0) > 0 && (
-              <div className="flex items-center gap-0.5 text-[11px] font-sans text-ink-soft">
-                <Star className="w-3 h-3 fill-line text-line" />
-                <span className="font-medium text-ink">{product.rating}</span>
-                {product.review_count ? <span className="text-ink-muted">({product.review_count})</span> : null}
-              </div>
+          )}
+
+          <div className="flex items-baseline gap-1.5 mt-1.5">
+            <span className="font-sans text-base sm:text-[17px] font-bold text-ink tabular-nums">
+              ₹{product.price.toLocaleString('en-IN')}
+            </span>
+            {Boolean(product.original_price && product.original_price > product.price) && (
+              <span className="font-sans text-xs text-ink-muted line-through tabular-nums">
+                ₹{product.original_price!.toLocaleString('en-IN')}
+              </span>
             )}
           </div>
         </div>
       </div>
 
-      {/* Montserrat SemiBold Royal Burgundy Pill CTA */}
+      {/* Navy Pill CTA */}
       <button
         type="button"
         onClick={handleQuickAdd}
         disabled={isSoldOut}
-        className={`mt-2.5 w-full rounded-full py-2.5 px-2.5 sm:px-3 text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-[0.08em] sm:tracking-[0.1em] flex items-center justify-center gap-1.5 sm:gap-2 transition-all shadow-xs ${
+        className={`mt-3 w-full rounded-full py-2.5 px-3 text-xs font-sans font-semibold flex items-center justify-center gap-2 transition-all shadow-xs ${
           isSoldOut
             ? 'bg-surface-2/75 text-ink-muted cursor-not-allowed'
             : addedAnimation
-              ? 'bg-ink text-surface'
-              : 'bg-accent hover:bg-accent-strong text-surface'
+              ? 'bg-badge text-white'
+              : 'bg-accent hover:bg-accent-strong text-white'
         }`}
       >
         <ShoppingCart className="h-3.5 w-3.5" />
-        <span>{isSoldOut ? 'Sold Out' : addedAnimation ? 'Added to Bag' : 'Add to Cart'}</span>
+        <span>{isSoldOut ? 'Sold Out' : addedAnimation ? 'Added to Cart' : 'Add to Cart'}</span>
       </button>
     </article>
   );

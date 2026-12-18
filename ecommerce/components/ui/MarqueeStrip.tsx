@@ -1,59 +1,35 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Package, Sparkles } from 'lucide-react';
-import { useState } from 'react';
-
-const MESSAGES = [
-  {
-    text: 'Free Shipping on Orders Above ₹999',
-    extra: '100% Genuine • Warranty Backed • Sealed Packaging',
-  },
-  {
-    text: 'Fast Pan-India Express Delivery',
-    extra: 'Easy Replacement for DOA / Defective Units',
-  },
-];
+import { Truck, ShieldCheck, RotateCcw, Sparkles } from 'lucide-react';
 
 export function MarqueeStrip() {
-  const [index, setIndex] = useState(0);
-
-  const current = MESSAGES[index];
-
   return (
     <div
-      className="w-full bg-surface text-ink text-[11px] sm:text-xs font-sans tracking-wide py-2 px-4 border-b border-line/25"
+      className="w-full bg-[#0f2942] text-white text-[11px] sm:text-xs font-sans py-2 px-4 sm:px-6 lg:px-12"
       aria-label="Store announcement"
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setIndex((prev) => (prev - 1 + MESSAGES.length) % MESSAGES.length)}
-          className="text-ink-muted hover:text-ink transition-colors p-1 shrink-0"
-          aria-label="Previous announcement"
-        >
-          <ChevronLeft className="w-3.5 h-3.5" />
-        </button>
-
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center px-2">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[11px] sm:text-xs">
-            <Package className="w-3.5 h-3.5 text-ink shrink-0" />
-            <span>{current.text}</span>
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-white/90">
+          <span className="inline-flex items-center gap-1.5">
+            <Truck className="w-3.5 h-3.5 text-[#f2b749] shrink-0" />
+            <span>Free Shipping across India</span>
           </span>
-          <span className="hidden sm:inline text-ink-muted">|</span>
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-ink-soft font-normal text-[11px] sm:text-xs">
-            <Sparkles className="w-3 h-3 text-ink shrink-0" />
-            <span>{current.extra}</span>
+          <span className="hidden sm:inline text-white/35">|</span>
+          <span className="hidden sm:inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#f2b749] shrink-0" />
+            <span>Secure Payments</span>
+          </span>
+          <span className="hidden md:inline text-white/35">|</span>
+          <span className="hidden md:inline-flex items-center gap-1.5">
+            <RotateCcw className="w-3.5 h-3.5 text-[#f2b749] shrink-0" />
+            <span>Easy Returns</span>
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIndex((prev) => (prev + 1) % MESSAGES.length)}
-          className="text-ink-muted hover:text-ink transition-colors p-1 shrink-0"
-          aria-label="Next announcement"
-        >
-          <ChevronRight className="w-3.5 h-3.5" />
-        </button>
+        <div className="hidden sm:inline-flex items-center gap-1.5 font-medium text-white/95 shrink-0">
+          <Sparkles className="w-3.5 h-3.5 text-[#f2b749]" />
+          <span>Shop Smart. Live Better.</span>
+        </div>
       </div>
     </div>
   );

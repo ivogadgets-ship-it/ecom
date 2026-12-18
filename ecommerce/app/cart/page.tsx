@@ -172,7 +172,7 @@ export default function CartPage() {
                   </div>
 
                   {discount.amount > 0 && (
-                    <div className="flex justify-between text-[#2C6E49] font-medium">
+                    <div className="flex justify-between text-badge font-semibold">
                       <span>Promo Discount ({discount.code})</span>
                       <span className="tabular-nums">-₹{discount.amount.toLocaleString('en-IN')}</span>
                     </div>
@@ -185,14 +185,14 @@ export default function CartPage() {
                     >
                       Apply Promo Code
                     </button>
-                    {discount.code ? <span className="text-[#2C6E49] font-semibold">{discount.code}</span> : null}
+                    {discount.code ? <span className="text-badge font-semibold">{discount.code}</span> : null}
                   </div>
 
                   <div className="flex justify-between text-ink-soft">
                     <span>Shipping</span>
                     <span>
                       {total >= FREE_SHIPPING_THRESHOLD || items.some((i) => i.is_free_delivery) ? (
-                        <span className="text-[#2C6E49] font-semibold">FREE</span>
+                        <span className="text-badge font-semibold">FREE</span>
                       ) : (
                         '₹69 (Free above ₹999)'
                       )}
@@ -212,7 +212,7 @@ export default function CartPage() {
 
                 <Link
                   href="/checkout"
-                  className="w-full rounded-full bg-accent hover:bg-accent-strong text-surface py-3.5 px-6 font-sans text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-all shadow-sm"
+                  className="w-full rounded-full bg-accent hover:bg-accent-strong text-white py-3.5 px-6 font-sans text-xs font-semibold uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-all shadow-sm"
                 >
                   <span>Proceed to Checkout</span>
                   <ArrowRight className="w-4 h-4" />

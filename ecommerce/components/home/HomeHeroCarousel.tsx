@@ -26,98 +26,96 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
   const activeSlide = slides[activeIndex] || slides[0];
 
   return (
-    <section className="relative w-full bg-gradient-to-r from-surface via-surface-2 to-surface border-b border-line/35 overflow-hidden">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10 px-4 sm:px-6 lg:px-12 py-8 sm:py-12 lg:py-14">
-        {/* Left: Hero Copy */}
-        <div className="lg:col-span-6 flex flex-col items-start text-left space-y-4 sm:space-y-5 z-10 order-2 lg:order-1">
-          {activeSlide.badgeText ? (
-            <div className="flex items-center gap-2.5">
-              <span className="inline-block h-[1px] w-8 bg-line" />
-              <span className="text-[11px] sm:text-xs font-sans font-semibold uppercase tracking-[0.24em] text-accent">
+    <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 pt-5 sm:pt-7 pb-2">
+      <div className="relative w-full rounded-3xl bg-gradient-to-br from-[#f7f3ea] via-[#f4efe3] to-[#e6ede0] border border-line/45 overflow-hidden shadow-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10 px-6 sm:px-10 lg:px-14 py-8 sm:py-12">
+          {/* Left: Hero Copy */}
+          <div className="lg:col-span-6 flex flex-col items-start text-left space-y-4 sm:space-y-5 z-10 order-2 lg:order-1">
+            {activeSlide.badgeText ? (
+              <span className="inline-flex items-center rounded-full bg-accent/10 px-3 py-1 text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-accent">
                 {activeSlide.badgeText}
               </span>
-            </div>
-          ) : null}
-
-          <h1 className="font-heading text-3xl sm:text-5xl lg:text-[52px] font-normal leading-[1.12] tracking-tight text-ink">
-            {activeSlide.title}
-            {activeSlide.highlightText ? (
-              <>
-                <br />
-                <span className="text-accent-strong">{activeSlide.highlightText}</span>
-              </>
             ) : null}
-          </h1>
 
-          {activeSlide.description ? (
-            <p className="font-sans text-xs sm:text-sm text-ink-soft leading-relaxed max-w-md">
-              {activeSlide.description}
-            </p>
-          ) : null}
-
-          {(activeSlide.ctaLabel && activeSlide.ctaHref) ||
-          (activeSlide.secondaryCtaLabel && activeSlide.secondaryCtaHref) ? (
-            <div className="pt-1 flex flex-wrap items-center gap-3">
-              {activeSlide.ctaLabel && activeSlide.ctaHref ? (
-                <Link
-                  href={activeSlide.ctaHref}
-                  className="inline-flex items-center gap-2.5 rounded-full bg-accent hover:bg-accent-strong text-surface px-7 py-3 text-xs font-sans font-semibold uppercase tracking-[0.14em] transition-all shadow-sm hover:-translate-y-0.5"
-                >
-                  <span>{activeSlide.ctaLabel}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+            <h1 className="font-heading text-3xl sm:text-5xl lg:text-[54px] font-bold leading-[1.08] tracking-tight text-accent">
+              {activeSlide.title}
+              {activeSlide.highlightText ? (
+                <>
+                  <br />
+                  <span className="text-gold">{activeSlide.highlightText}</span>
+                </>
               ) : null}
-              {activeSlide.secondaryCtaLabel && activeSlide.secondaryCtaHref ? (
-                <Link
-                  href={activeSlide.secondaryCtaHref}
-                  className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 hover:bg-surface-2 text-ink px-6 py-3 text-xs font-sans font-semibold uppercase tracking-[0.14em] transition-colors"
-                >
-                  <span>{activeSlide.secondaryCtaLabel}</span>
-                </Link>
-              ) : null}
-            </div>
-          ) : null}
+            </h1>
 
-          {slides.length > 1 && (
-            <div className="flex items-center gap-3 pt-2">
-              <div className="flex items-center gap-1.5">
-                {slides.map((slide, index) => (
+            {activeSlide.description ? (
+              <p className="font-sans text-xs sm:text-sm text-ink-soft leading-relaxed max-w-md">
+                {activeSlide.description}
+              </p>
+            ) : null}
+
+            {(activeSlide.ctaLabel && activeSlide.ctaHref) ||
+            (activeSlide.secondaryCtaLabel && activeSlide.secondaryCtaHref) ? (
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                {activeSlide.ctaLabel && activeSlide.ctaHref ? (
+                  <Link
+                    href={activeSlide.ctaHref}
+                    className="inline-flex items-center gap-2 rounded-full bg-accent hover:bg-accent-strong text-white px-7 py-3 text-xs sm:text-sm font-sans font-semibold transition-all shadow-sm hover:-translate-y-0.5"
+                  >
+                    <span>{activeSlide.ctaLabel}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                ) : null}
+                {activeSlide.secondaryCtaLabel && activeSlide.secondaryCtaHref ? (
+                  <Link
+                    href={activeSlide.secondaryCtaHref}
+                    className="inline-flex items-center gap-2 rounded-full border border-line bg-card/85 hover:bg-card text-ink px-6 py-3 text-xs sm:text-sm font-sans font-semibold transition-colors"
+                  >
+                    <span>{activeSlide.secondaryCtaLabel}</span>
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
+
+            {slides.length > 1 && (
+              <div className="flex items-center gap-3 pt-2">
+                <div className="flex items-center gap-1.5">
+                  {slides.map((slide, index) => (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => setActiveIndex(index)}
+                      aria-label={`Go to slide ${index + 1}`}
+                      className={`h-2 rounded-full transition-all ${
+                        index === activeIndex ? 'w-6 bg-accent' : 'w-2 bg-line/70 hover:bg-accent/50'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="hidden sm:flex items-center gap-1.5 ml-2">
                   <button
-                    key={slide.id}
                     type="button"
-                    onClick={() => setActiveIndex(index)}
-                    aria-label={`Go to slide ${index + 1}`}
-                    className={`h-1.5 rounded-full transition-all ${
-                      index === activeIndex ? 'w-7 bg-accent' : 'w-2 bg-line/60 hover:bg-accent/50'
-                    }`}
-                  />
-                ))}
+                    onClick={() => setActiveIndex((current) => (current - 1 + slides.length) % slides.length)}
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-line/60 bg-card text-ink hover:border-accent hover:text-accent transition-colors"
+                    aria-label="Previous slide"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveIndex((current) => (current + 1) % slides.length)}
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-line/60 bg-card text-ink hover:border-accent hover:text-accent transition-colors"
+                    aria-label="Next slide"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
-              <div className="hidden sm:flex items-center gap-1.5 ml-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveIndex((current) => (current - 1 + slides.length) % slides.length)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-line/60 bg-surface text-ink hover:border-accent hover:text-accent transition-colors"
-                  aria-label="Previous slide"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveIndex((current) => (current + 1) % slides.length)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-line/60 bg-surface text-ink hover:border-accent hover:text-accent transition-colors"
-                  aria-label="Next slide"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        {/* Right: Crisp Framed Square/Editorial Hero Media */}
-        <div className="lg:col-span-6 order-1 lg:order-2">
-          <div className="relative aspect-square sm:aspect-[5/4] w-full overflow-hidden rounded-2xl border border-line/45 bg-surface-2 shadow-sm">
+          {/* Right: Crisp Framed Editorial Hero Media */}
+          <div className="lg:col-span-6 order-1 lg:order-2">
+            <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full overflow-hidden rounded-2xl border border-line/35 bg-card shadow-sm">
             {slides.map((slide, index) => {
               const isFirst = index === 0;
               const hasDistinctMobileImage =
@@ -168,6 +166,7 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
                 </div>
               );
             })}
+            </div>
           </div>
         </div>
       </div>

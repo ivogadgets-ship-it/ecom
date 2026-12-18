@@ -162,14 +162,14 @@ export function AddToCartButton({
         type="button"
         onClick={handleAction}
         disabled={isSoldOut || (isAdding && !isPreorder)}
-        className={`w-full rounded-full py-4 text-xs font-sans font-semibold tracking-[0.16em] uppercase transition-all flex items-center justify-center gap-3 shadow-sm
+        className={`w-full rounded-full py-3.5 px-6 text-xs font-sans font-semibold tracking-[0.14em] uppercase transition-all flex items-center justify-center gap-2.5
           ${isSoldOut
             ? 'bg-surface-2/70 text-ink-muted cursor-not-allowed border border-line/40'
             : isPreorder
               ? 'bg-line text-ink hover:opacity-95 active:scale-[0.99]'
               : added
-                ? 'bg-ink text-surface'
-                : 'bg-accent text-surface hover:bg-accent-strong active:scale-[0.99]'
+                ? 'bg-badge text-white border border-badge'
+                : 'border-2 border-accent bg-card text-accent hover:bg-surface-2 active:scale-[0.99]'
           }
         `}
       >

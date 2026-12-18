@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /*
- * gadget.ivo theme — LoopCart-inspired palette: crisp white & warm cream surfaces,
- * deep forest/olive green accents (#1b5e20 / #506641 / #a5b68d), and dark slate ink.
- * Every colour comes from a CSS variable, so dark/light themes only swap the values.
+ * gadget.ivo theme — Warm cream & deep navy palette from the Gadgetivo storefront design:
+ * ivory/cream surfaces (#faf7f0 / #f3efe4), crisp white cards, deep navy CTAs & footer (#0f2942),
+ * olive-green discount badges (#4b6334), and warm gold accents (#d99b26).
  */
 @theme {
   --color-surface: var(--surface-primary);
@@ -15,6 +15,8 @@
   --color-ink-muted: var(--text-muted);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
+  --color-badge: var(--badge-green);
+  --color-gold: var(--gold-accent);
   --color-line: var(--border-color);
 
   --font-sans: var(--font-open-sans), "Open Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -25,66 +27,70 @@
   :root,
   html[data-theme="light"] {
     color-scheme: light;
-    --surface-primary: #ffffff;
+    --surface-primary: #faf7f0;
     --surface-card: #ffffff;
-    --surface-secondary: #f7f3e8;
-    --surface-muted: #f3f3f3;
-    --text-primary: #121212;
-    --text-secondary: #3f3f3f;
-    --text-muted: #555555;
-    --accent: #1b5e20;
-    --accent-strong: #124d1b;
-    --border-color: #78866b;
-    --glow: 0 4px 14px rgb(27 94 32 / 0.22);
+    --surface-secondary: #f3efe4;
+    --surface-muted: #eae4d5;
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+    --accent: #0f2942;
+    --accent-strong: #183d5e;
+    --badge-green: #4b6334;
+    --gold-accent: #d99b26;
+    --border-color: #d6cebc;
+    --glow: 0 6px 18px rgb(15 41 66 / 0.18);
     --glow-text: none;
     --overlay-control-bg: rgb(255 255 255 / 0.92);
-    --overlay-control-hover: rgb(229 238 219 / 0.96);
-    --overlay-control-border: rgb(27 94 32 / 0.3);
-    --overlay-control-text: #121212;
-    --overlay-dot: rgb(27 94 32 / 0.35);
-    --shadow-panel: 0 20px 50px rgb(18 18 18 / 0.1);
-    --shadow-soft: 0 10px 30px rgb(18 18 18 / 0.06);
+    --overlay-control-hover: rgb(243 239 228 / 0.98);
+    --overlay-control-border: rgb(15 41 66 / 0.25);
+    --overlay-control-text: #0f2942;
+    --overlay-dot: rgb(15 41 66 / 0.28);
+    --shadow-panel: 0 20px 50px rgb(15 41 66 / 0.1);
+    --shadow-soft: 0 8px 24px rgb(15 41 66 / 0.06);
     --notice-error-bg: #fdf2f2;
     --notice-error-border: #f5c2c2;
     --notice-error-text: #b91c1c;
-    --notice-success-bg: #e5eedb;
-    --notice-success-border: #a5b68d;
-    --notice-success-text: #1b5e20;
-    --notice-info-bg: #f7f3e8;
-    --notice-info-border: #cfc9b8;
-    --notice-info-text: #121212;
+    --notice-success-bg: #eef3e7;
+    --notice-success-border: #b7c8a2;
+    --notice-success-text: #3b5028;
+    --notice-info-bg: #f3efe4;
+    --notice-info-border: #d6cebc;
+    --notice-info-text: #0f2942;
   }
 
   html[data-theme="dark"] {
     color-scheme: dark;
-    --surface-primary: #121212;
-    --surface-card: #181c18;
-    --surface-secondary: #1f241f;
-    --surface-muted: #262d26;
-    --text-primary: #ffffff;
-    --text-secondary: #d5ddd0;
-    --text-muted: #9aa694;
-    --accent: #a5b68d;
-    --accent-strong: #c1cfa1;
-    --border-color: #6f7d68;
-    --glow: 0 0 8px rgb(165 182 141 / 0.35), 0 0 20px rgb(80 102 65 / 0.25);
-    --glow-text: 0 0 4px rgb(193 207 161 / 0.45), 0 0 14px rgb(165 182 141 / 0.2);
-    --overlay-control-bg: rgb(18 18 18 / 0.8);
-    --overlay-control-hover: rgb(31 36 31 / 0.95);
-    --overlay-control-border: rgb(165 182 141 / 0.35);
-    --overlay-control-text: #ffffff;
-    --overlay-dot: rgb(165 182 141 / 0.38);
-    --shadow-panel: 0 20px 50px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(165 182 141 / 0.08);
+    --surface-primary: #0b141e;
+    --surface-card: #122030;
+    --surface-secondary: #17283b;
+    --surface-muted: #1e334a;
+    --text-primary: #f9fafb;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --accent: #f2b749;
+    --accent-strong: #f6c96e;
+    --badge-green: #6b8e4e;
+    --gold-accent: #f2b749;
+    --border-color: #314963;
+    --glow: 0 0 10px rgb(242 183 73 / 0.28), 0 0 22px rgb(15 41 66 / 0.35);
+    --glow-text: none;
+    --overlay-control-bg: rgb(11 20 30 / 0.85);
+    --overlay-control-hover: rgb(23 40 59 / 0.95);
+    --overlay-control-border: rgb(242 183 73 / 0.35);
+    --overlay-control-text: #f9fafb;
+    --overlay-dot: rgb(242 183 73 / 0.35);
+    --shadow-panel: 0 20px 50px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
     --shadow-soft: 0 10px 30px rgb(0 0 0 / 0.5);
-    --notice-error-bg: rgb(239 68 68 / 0.1);
+    --notice-error-bg: rgb(239 68 68 / 0.12);
     --notice-error-border: rgb(239 68 68 / 0.4);
     --notice-error-text: #fca5a5;
-    --notice-success-bg: rgb(80 102 65 / 0.22);
-    --notice-success-border: rgb(165 182 141 / 0.45);
-    --notice-success-text: #c1cfa1;
-    --notice-info-bg: #1f241f;
-    --notice-info-border: rgb(165 182 141 / 0.3);
-    --notice-info-text: #ffffff;
+    --notice-success-bg: rgb(75 99 52 / 0.24);
+    --notice-success-border: rgb(107 142 78 / 0.45);
+    --notice-success-text: #d1e2be;
+    --notice-info-bg: #17283b;
+    --notice-info-border: rgb(242 183 73 / 0.3);
+    --notice-info-text: #f9fafb;
   }
 
   html {
