@@ -68,7 +68,7 @@ export default function WishlistPage() {
         .select(`
           product_id,
           products (
-            id, title, slug, is_free_delivery,
+            id, title, slug,
             product_variants (
               ${SELLABLE_VARIANT_SELECT}
             ),

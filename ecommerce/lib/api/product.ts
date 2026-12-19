@@ -275,7 +275,6 @@ export async function getProducts(categorySlug?: string, search?: string, limit?
       id,
       title,
       slug,
-      is_free_delivery,
       material,
       collection,
       rating,
@@ -380,7 +379,6 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
       material,
       care_instructions,
       features,
-      is_free_delivery,
       rating,
       review_count,
       brand,
@@ -442,7 +440,7 @@ export async function getProductsByCategory(categorySlug: string): Promise<{ pro
   const { data, error } = await supabase
     .from('products')
     .select(`
-      id, title, slug, is_free_delivery, rating, review_count, brand,
+      id, title, slug, rating, review_count, brand,
       product_variants (
         ${SELLABLE_VARIANT_SELECT}
       ),
