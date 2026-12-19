@@ -4,7 +4,19 @@ import Link from 'next/link';
 
 export default async function AdminDashboard() {
     const supabase = await createClient();
-    const { data: dashboardRows, error: dashboardError } = await supabase.rpc('get_admin_dashboard_summary')
+
+    // Run dashboard summary and recent activity queries together in one parallel round trip.
+    const [
+        { data: dashboardRows, error: dashboardError },
+        { data: recentOrders },
+        { data: recentUsers },
+        { data: recentProducts },
+    ] = await Promise.all([
+        supabase.rpc('get_admin_dashboard_summary'),
+        supabase.from('orders').select('id, created_at, grand_total, total_amount, payment_status, financial_status, reference, order_number').order('created_at', { ascending: false }).limit(5),
+        supabase.from('users').select('id, created_at, full_name, email').order('created_at', { ascending: false }).limit(5),
+        supabase.from('products').select('id, created_at, title').order('created_at', { ascending: false }).limit(5),
+    ])
 
     let productsCount = 0
     let ordersCount = 0
@@ -24,12 +36,12 @@ export default async function AdminDashboard() {
             { count: fallbackUsersCount },
             { data: revenueRows },
         ] = await Promise.all([
-            supabase.from('products').select('*', { count: 'exact', head: true }),
-            supabase.from('orders').select('*', { count: 'exact', head: true }),
-            supabase.from('users').select('*', { count: 'exact', head: true }),
+            supabase.from('products').select('id', { count: 'exact', head: true }),
+            supabase.from('orders').select('id', { count: 'exact', head: true }),
+            supabase.from('users').select('id', { count: 'exact', head: true }),
             supabase
                 .from('orders')
-                .select('*')
+                .select('payment_status, financial_status, total_amount, grand_total')
                 .gte('created_at', startOfYear),
         ])
 
@@ -46,17 +58,6 @@ export default async function AdminDashboard() {
         }, 0)
     }
 
-    // Fetch Recent Activity (Parallel)
-    const [
-        { data: recentOrders },
-        { data: recentUsers },
-        { data: recentProducts }
-    ] = await Promise.all([
-        supabase.from('orders').select('id, created_at, grand_total, total_amount, payment_status, financial_status, reference, order_number').order('created_at', { ascending: false }).limit(5),
-        supabase.from('users').select('id, created_at, first_name, last_name, email').order('created_at', { ascending: false }).limit(5),
-        supabase.from('products').select('id, created_at, title').order('created_at', { ascending: false }).limit(5)
-    ])
-
     const activities = [
         ...(recentOrders || []).map(o => ({
             id: `order_${o.id}`,
@@ -71,7 +72,7 @@ export default async function AdminDashboard() {
         ...(recentUsers || []).map(u => ({
             id: `user_${u.id}`,
             type: 'user',
-            title: `New Customer: ${u.first_name || ''} ${u.last_name || ''}`.trim() || 'New Customer',
+            title: `New User: ${(u.full_name || '').trim() || u.email || 'New User'}`,
             description: u.email || 'Registered',
             date: u.created_at,
             Icon: User,

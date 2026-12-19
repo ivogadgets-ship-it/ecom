@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import type { PermissionKey } from '@/lib/permissions';
@@ -19,7 +20,7 @@ type PermissionRow = {
     | null;
 };
 
-export async function getCurrentAccess() {
+export const getCurrentAccess = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -60,7 +61,7 @@ export async function getCurrentAccess() {
     .filter((value): value is PermissionKey => Boolean(value));
 
   return { user, profile: profile as UserProfile, permissions };
-}
+});
 
 export async function requireAuthenticatedAdmin() {
   const access = await getCurrentAccess();

@@ -114,10 +114,13 @@ export default function Sidebar({ isOpen, onClose, permissions: initialPermissio
                 )}
             >
                 <div className="h-16 flex items-center justify-between px-5 bg-black border-b border-black">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center min-w-0">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src="/logo.png" alt="gadget.ivo" className="h-12 w-auto object-contain" />
-                        <h1 className="text-lg font-bold text-white tracking-tight [text-shadow:0_0_8px_rgba(255,255,255,0.55)]">{BRAND.name}</h1>
+                        <img
+                            src="/logo.png"
+                            alt={BRAND.name}
+                            className="h-10 max-w-full w-auto object-contain brightness-0 invert"
+                        />
                     </div>
                     <button onClick={onClose} className="lg:hidden p-1 text-gray-300 hover:bg-white/10 rounded-md">
                         <X className="w-5 h-5" />
