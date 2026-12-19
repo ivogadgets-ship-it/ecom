@@ -27,7 +27,6 @@ export function MarqueeStrip() {
         </div>
 
         <div className="hidden sm:inline-flex items-center gap-1.5 font-medium text-white/95 shrink-0">
-          <Sparkles className="w-3.5 h-3.5 text-[#f2b749]" />
           <span>Shop Smart. Live Better.</span>
         </div>
       </div>
