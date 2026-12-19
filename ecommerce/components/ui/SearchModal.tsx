@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, Clock3, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { resolveDisplayImage } from './ImagePlaceholder';
 import { useRouter } from 'next/navigation';
 import { getProducts } from '@/lib/api/product';
 import type { Product } from '@/lib/api/home';
@@ -389,7 +390,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                     >
                       <div className="relative aspect-square h-20 w-20 overflow-hidden rounded-xl bg-surface-2/45 border border-line/35 shrink-0">
                         <Image
-                          src={product.image}
+                          src={resolveDisplayImage(product.image)}
                           alt={product.name}
                           fill
                           className="object-cover transition-transform duration-300 group-hover:scale-105"

@@ -220,6 +220,11 @@ async function fetchVariantPricingAndStock(items: CartItemInput[]) {
     throw new Error('No variants provided for checkout.');
   }
 
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (variantIds.some((id) => !uuidRegex.test(id))) {
+    throw new Error('Your cart contains a sample or outdated item. Please clear your cart and add the product again.');
+  }
+
   const { data, error } = await supabaseAdmin
     .from('product_variants')
     .select(`
@@ -230,7 +235,7 @@ async function fetchVariantPricingAndStock(items: CartItemInput[]) {
       allow_preorder,
       sellable_status,
       inventory_items(available_quantity, reserved_quantity, location_id),
-      products(title, slug, status, is_free_delivery, product_media(media_url, position)),
+      products(title, slug, status, product_media(media_url, position)),
       variant_media(media_url, position),
       variant_option_values(
         product_option_values(
@@ -427,11 +432,8 @@ export async function createPendingOrder(data: CheckoutData, items: CartItemInpu
     couponAmount = coupon.amountOff;
   }
 
-  const hasFreeDelivery = pricedItems.some((item) => {
-    const prod = variants.get(item.variant_id)?.products as any;
-    const isFree = Array.isArray(prod) ? prod[0]?.is_free_delivery : prod?.is_free_delivery;
-    return Boolean(isFree);
-  });
+  // All orders across India ship with free delivery (₹0 delivery fee).
+  const hasFreeDelivery = true;
 
   const { taxTotal, discount, shippingCharge, grandTotal } = await calculateGrandTotal(
     data,

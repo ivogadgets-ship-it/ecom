@@ -3,6 +3,7 @@
 import { X, Clock } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
+import { resolveDisplayImage } from '@/components/ui/ImagePlaceholder';
 import { NoticeBanner } from '@/components/ui/NoticeBanner';
 
 interface PreorderModalProps {
@@ -61,7 +62,7 @@ export function PreorderModal({
 
         <div className="flex gap-4 mb-6 rounded-2xl bg-card border border-line/40 p-3.5">
           <div className="relative aspect-square w-20 overflow-hidden rounded-xl bg-surface-2/45 shrink-0 border border-line/35">
-             <Image src={product.image || '/images/landscape-placeholder.svg'} alt={product.name} fill className="object-cover" />
+             <Image src={resolveDisplayImage(product.image)} alt={product.name} fill className="object-cover" />
           </div>
           <div className="flex flex-col justify-center">
             <h3 className="font-heading text-lg text-ink leading-snug">{product.name}</h3>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { resolveDisplayImage } from '@/components/ui/ImagePlaceholder';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { getCachedCategories, getCachedHomeBannerSettings } from '@/lib/server/catalog';
 import { resolveCategoryShowcaseCards } from '@/lib/server/app-settings';
@@ -51,7 +52,7 @@ export default async function CategoryPage() {
             >
               <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-surface-2/45 border border-line/25">
                 <Image
-                  src={cat.image}
+                  src={resolveDisplayImage(cat.image)}
                   alt={cat.name}
                   fill
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"

@@ -68,21 +68,34 @@ export async function POST(req: Request) {
     });
   } catch (err: unknown) {
     console.error('Serverside Checkout Error', err);
-    const message = err instanceof Error ? err.message : 'Server process crashed.';
+    const errObj = err && typeof err === 'object' ? (err as Record<string, unknown>) : null;
+    const nestedError =
+      errObj?.error && typeof errObj.error === 'object'
+        ? (errObj.error as Record<string, unknown>)
+        : null;
+    const rawMessage =
+      (err instanceof Error && err.message) ||
+      (typeof nestedError?.description === 'string' && nestedError.description) ||
+      (typeof errObj?.message === 'string' && errObj.message) ||
+      'Server process crashed.';
+
     const isUserFacingError =
-      typeof message === 'string' && (
-        message.includes('Coupon') ||
-        message.includes('coupon') ||
-        message.includes('stock') ||
-        message.includes('Variant') ||
-        message.includes('variant') ||
-        message.includes('Order total') ||
-        message.includes('No variants provided') ||
-        message.includes('Each cart item must include a variant')
+      typeof rawMessage === 'string' && (
+        rawMessage.includes('Coupon') ||
+        rawMessage.includes('coupon') ||
+        rawMessage.includes('stock') ||
+        rawMessage.includes('Variant') ||
+        rawMessage.includes('variant') ||
+        rawMessage.includes('Order total') ||
+        rawMessage.includes('No variants provided') ||
+        rawMessage.includes('Each cart item must include a variant') ||
+        rawMessage.includes('sample or outdated item') ||
+        rawMessage.includes('Authentication failed') ||
+        rawMessage.includes('Razorpay')
       );
 
     return NextResponse.json(
-      { error: isUserFacingError ? message : 'Server process crashed.' },
+      { error: isUserFacingError ? rawMessage : `Checkout error: ${rawMessage}` },
       { status: isUserFacingError ? 400 : 500 }
     );
   }

@@ -144,7 +144,7 @@ export default async function Home() {
             viewAllHref="/category"
           />
 
-          <div className="flex items-start gap-3.5 sm:gap-6 mt-5 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-start gap-3.5 sm:gap-6 mt-3 pt-2 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {collectionCards.map((cat) => (
               <Link
                 key={cat.name}

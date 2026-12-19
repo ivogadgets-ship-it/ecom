@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { resolveDisplayImage } from '@/components/ui/ImagePlaceholder';
 import { useEffect, useMemo, useState } from 'react';
 import { getProductsByCategory, type CategoryBanner } from '@/lib/api/product';
 import { getSubcategories } from '@/lib/api/home';
@@ -189,7 +190,7 @@ export default function CategoryShell({ slug, initialData }: CategoryShellProps)
               categoryBanner.bannerMobileImage !== categoryBanner.bannerImage ? (
                 <>
                   <Image
-                    src={categoryBanner.bannerImage}
+                    src={resolveDisplayImage(categoryBanner.bannerImage)}
                     alt={categoryBanner.bannerTitle}
                     fill
                     priority
@@ -198,7 +199,7 @@ export default function CategoryShell({ slug, initialData }: CategoryShellProps)
                     sizes="(min-width: 768px) 100vw, 1px"
                   />
                   <Image
-                    src={categoryBanner.bannerMobileImage}
+                    src={resolveDisplayImage(categoryBanner.bannerMobileImage)}
                     alt={categoryBanner.bannerTitle}
                     fill
                     priority
@@ -209,7 +210,7 @@ export default function CategoryShell({ slug, initialData }: CategoryShellProps)
                 </>
               ) : (
                 <Image
-                  src={categoryBanner.bannerImage}
+                  src={resolveDisplayImage(categoryBanner.bannerImage)}
                   alt={categoryBanner.bannerTitle}
                   fill
                   priority
