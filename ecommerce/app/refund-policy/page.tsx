@@ -52,17 +52,17 @@ export default function RefundPolicyPage() {
           <section className="rounded-2xl bg-card border border-line/40 p-6 sm:p-8 space-y-3 shadow-sm">
             <h2 className="text-xl font-heading text-ink">Damaged, Wrong or Defective Items</h2>
             <p>
-              In the rare event your order arrives damaged in transit or contains the wrong item, or the product is dead on arrival, please write to{' '}
+              In the rare event your order arrives damaged in transit, contains the wrong item, or is dead on arrival (DOA), a <strong className="text-ink">continuous, unedited unboxing video</strong> is mandatory for any return or replacement request. Please write to{' '}
               <strong className="text-accent select-all">{BRAND.email}</strong> or message our support team within{' '}
               <strong className="text-ink">48 hours of delivery</strong> with:
             </p>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>Your order reference number</li>
-              <li>A clear unboxing video and photographs showing the issue</li>
-              <li>A brief description of what happened</li>
+              <li>A continuous, unedited unboxing video recorded from before opening the sealed outer parcel (clearly showing the shipping label and the issue, with no cuts or pauses)</li>
+              <li>Clear photographs of the product and packaging</li>
             </ul>
             <p>
-              Once verified, we will gladly arrange a free replacement of the same product at zero additional cost. In exceptional cases where a replacement is unavailable and a refund is approved, the amount will be credited back to your original payment method via Razorpay within <strong className="text-ink">5–7 business days</strong>.
+              Requests without a complete unboxing video cannot be accepted for return or replacement. Once verified, we will arrange a free replacement at zero delivery or pickup cost. In exceptional cases where a replacement is unavailable and a refund is approved, the amount will be credited back to your original payment method via Razorpay within <strong className="text-ink">5–7 business days</strong>.
             </p>
           </section>
 

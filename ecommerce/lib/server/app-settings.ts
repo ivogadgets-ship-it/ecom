@@ -101,8 +101,8 @@ const DEFAULT_SLIDES: HomepageSlide[] = [
     ctaHref: '/products',
     secondaryCtaLabel: 'Categories',
     secondaryCtaHref: '/category',
-    imageUrl: '/images/placeholders/hero-editorial.jpg',
-    mobileImageUrl: '/images/placeholders/hero-editorial.jpg',
+    imageUrl: '/images/landscape-placeholder.svg',
+    mobileImageUrl: '/images/landscape-placeholder.svg',
   },
   {
     id: 'hero-2',
@@ -114,8 +114,8 @@ const DEFAULT_SLIDES: HomepageSlide[] = [
     ctaHref: '/products',
     secondaryCtaLabel: 'Categories',
     secondaryCtaHref: '/category',
-    imageUrl: '/images/placeholders/new-arrivals-banner.jpg',
-    mobileImageUrl: '/images/placeholders/new-arrivals-banner.jpg',
+    imageUrl: '/images/landscape-placeholder.svg',
+    mobileImageUrl: '/images/landscape-placeholder.svg',
   }
 ];
 
@@ -132,7 +132,7 @@ export const DEFAULT_HOME_BANNER_SETTINGS: HomeBannerSettings = {
   promiseKickerText: 'The gadget.ivo Promise',
   promiseTitle: 'Genuine Gadgets. Real Support.',
   promiseDescription: 'Every product at gadget.ivo is sourced from authorised distributors, quality-checked before dispatch and backed by warranty. Have a question? Our team is one WhatsApp message away.',
-  promiseImageUrl: '/images/placeholders/brand-story.jpg',
+  promiseImageUrl: '/images/landscape-placeholder.svg',
   promiseCtaLabel: 'Shop New Arrivals',
   promiseCtaHref: '/products?sort=new',
   promiseSecondaryCtaLabel: 'Our Story',
@@ -144,32 +144,32 @@ export const DEFAULT_HOME_BANNER_SETTINGS: HomeBannerSettings = {
       name: 'Under ₹999',
       href: '/products?maxPrice=999',
       description: 'Chargers, cables, cases and everyday add-ons under ₹999.',
-      image: '/images/placeholders/cat-accessories.jpg',
+      image: '/images/landscape-placeholder.svg',
     },
     customCards: [
       {
         name: 'Audio',
         href: '/category/audio',
         description: 'True-wireless earbuds, neckbands and Bluetooth speakers.',
-        image: '/images/placeholders/cat-audio.jpg',
+        image: '/images/landscape-placeholder.svg',
       },
       {
         name: 'Wearables',
         href: '/category/wearables',
         description: 'Smartwatches and fitness bands with health tracking.',
-        image: '/images/placeholders/cat-wearables.jpg',
+        image: '/images/landscape-placeholder.svg',
       },
       {
         name: 'Chargers & Power',
         href: '/category/power',
         description: 'Fast chargers, power banks and cables.',
-        image: '/images/placeholders/cat-power.jpg',
+        image: '/images/landscape-placeholder.svg',
       },
       {
         name: 'Accessories',
         href: '/category/accessories',
         description: 'Cases, screen guards, stands and more.',
-        image: '/images/placeholders/cat-accessories.jpg',
+        image: '/images/landscape-placeholder.svg',
       },
     ],
   },
@@ -248,7 +248,10 @@ export function resolveCategoryShowcaseCards(
     const matchingCustom = showcase.customCards.find(
       (card) => card.href === href || card.name.toLowerCase() === cat.name.toLowerCase()
     );
-    const hasRealImage = cat.image && !cat.image.includes('/images/placeholders/');
+    const hasRealImage =
+      cat.image &&
+      !cat.image.includes('/images/placeholders/') &&
+      !cat.image.includes('landscape-placeholder.svg');
     return {
       name: cat.name,
       href,

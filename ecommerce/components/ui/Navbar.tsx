@@ -118,12 +118,12 @@ export function Navbar({ announcement }: NavbarProps) {
             </div>
 
             {/* Center: Navigation Links */}
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-2">
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
               <Link
                 href="/"
                 aria-current={pathname === '/' ? 'page' : undefined}
                 className={cn(
-                  'rounded-full px-4 py-1.5 text-[13px] font-sans font-semibold transition-colors',
+                  'whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-sans font-semibold transition-colors',
                   pathname === '/'
                     ? 'bg-accent text-white'
                     : 'text-ink hover:text-accent hover:bg-surface-2'
@@ -136,39 +136,65 @@ export function Navbar({ announcement }: NavbarProps) {
                 href="/products"
                 aria-current={pathname === '/products' ? 'page' : undefined}
                 className={cn(
-                  'rounded-full px-4 py-1.5 text-[13px] font-sans font-semibold transition-colors',
+                  'whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-sans font-semibold transition-colors',
                   pathname === '/products'
                     ? 'bg-accent text-white'
                     : 'text-ink hover:text-accent hover:bg-surface-2'
                 )}
               >
-                Products
+                Shop All
               </Link>
 
               <Link
                 href="/about"
                 aria-current={pathname === '/about' ? 'page' : undefined}
                 className={cn(
-                  'rounded-full px-4 py-1.5 text-[13px] font-sans font-semibold transition-colors',
+                  'whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-sans font-semibold transition-colors',
                   pathname === '/about'
                     ? 'bg-accent text-white'
                     : 'text-ink hover:text-accent hover:bg-surface-2'
                 )}
               >
-                About
+                About Us
+              </Link>
+
+              <Link
+                href="/wishlist"
+                aria-current={pathname === '/wishlist' ? 'page' : undefined}
+                className={cn(
+                  'whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-sans font-semibold transition-colors',
+                  pathname === '/wishlist'
+                    ? 'bg-accent text-white'
+                    : 'text-ink hover:text-accent hover:bg-surface-2'
+                )}
+              >
+                Wishlist
+              </Link>
+
+              <Link
+                href="/orders"
+                aria-current={pathname === '/orders' ? 'page' : undefined}
+                className={cn(
+                  'whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-sans font-semibold transition-colors',
+                  pathname === '/orders'
+                    ? 'bg-accent text-white'
+                    : 'text-ink hover:text-accent hover:bg-surface-2'
+                )}
+              >
+                Track Your Order
               </Link>
 
               <Link
                 href="/contact"
                 aria-current={pathname === '/contact' ? 'page' : undefined}
                 className={cn(
-                  'rounded-full px-4 py-1.5 text-[13px] font-sans font-semibold transition-colors',
+                  'whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-sans font-semibold transition-colors',
                   pathname === '/contact'
                     ? 'bg-accent text-white'
                     : 'text-ink hover:text-accent hover:bg-surface-2'
                 )}
               >
-                Contact
+                Contact Us
               </Link>
             </nav>
 
@@ -269,6 +295,13 @@ export function Navbar({ announcement }: NavbarProps) {
 
         <nav className="mt-6 space-y-2 font-sans text-sm font-medium">
           <Link
+            href="/"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-2.5 text-ink hover:text-accent border-b border-surface-2"
+          >
+            Home
+          </Link>
+          <Link
             href="/products"
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2.5 text-ink hover:text-accent border-b border-surface-2"
@@ -276,39 +309,11 @@ export function Navbar({ announcement }: NavbarProps) {
             Shop All
           </Link>
           <Link
-            href="/category/audio"
+            href="/about"
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2.5 text-ink hover:text-accent border-b border-surface-2"
           >
-            Audio
-          </Link>
-          <Link
-            href="/category/wearables"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2.5 text-ink hover:text-accent border-b border-surface-2"
-          >
-            Wearables
-          </Link>
-          <Link
-            href="/category/power"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2.5 text-ink hover:text-accent border-b border-surface-2"
-          >
-            Chargers &amp; Power
-          </Link>
-          <Link
-            href="/products?maxPrice=999"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2.5 text-ink hover:text-accent border-b border-surface-2"
-          >
-            Under ₹999
-          </Link>
-          <Link
-            href="/orders"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block py-2.5 text-ink hover:text-accent border-b border-surface-2"
-          >
-            Track Your Order
+            About Us
           </Link>
           <Link
             href="/wishlist"
@@ -318,11 +323,18 @@ export function Navbar({ announcement }: NavbarProps) {
             Wishlist
           </Link>
           <Link
-            href="/about"
+            href="/orders"
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2.5 text-ink hover:text-accent border-b border-surface-2"
           >
-            About Us
+            Track Your Order
+          </Link>
+          <Link
+            href="/contact"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-2.5 text-ink hover:text-accent border-b border-surface-2"
+          >
+            Contact Us
           </Link>
           {user && (
             <button

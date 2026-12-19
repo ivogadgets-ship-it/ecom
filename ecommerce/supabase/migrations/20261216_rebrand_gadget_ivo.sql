@@ -8,11 +8,11 @@ alter table public.app_settings alter column hero_badge_text set default 'gadget
 alter table public.app_settings alter column hero_title set default 'Tech You Can Trust';
 alter table public.app_settings alter column hero_highlight_text set default 'Genuine. Warranty Backed.';
 alter table public.app_settings alter column hero_description set default 'Smartphones, earbuds, smartwatches, chargers and accessories, sealed, genuine and shipped fast across India.';
-alter table public.app_settings alter column hero_image_url set default '/images/placeholders/hero-editorial.jpg';
+alter table public.app_settings alter column hero_image_url set default '/images/landscape-placeholder.svg';
 alter table public.app_settings alter column promise_kicker_text set default 'The gadget.ivo Promise';
 alter table public.app_settings alter column promise_title set default 'Genuine Gadgets. Real Support.';
 alter table public.app_settings alter column promise_description set default 'Every product at gadget.ivo is sourced from authorised distributors, quality-checked before dispatch and backed by warranty. Have a question? Our team is one WhatsApp message away.';
-alter table public.app_settings alter column promise_image_url set default '/images/placeholders/brand-story.jpg';
+alter table public.app_settings alter column promise_image_url set default '/images/landscape-placeholder.svg';
 alter table public.app_settings alter column announcement_background set default '#000000';
 alter table public.app_settings alter column announcement_text_color set default '#FFFFFF';
 
@@ -28,11 +28,11 @@ set
   hero_title = 'Tech You Can Trust',
   hero_highlight_text = 'Genuine. Warranty Backed.',
   hero_description = 'Smartphones, earbuds, smartwatches, chargers and accessories, sealed, genuine and shipped fast across India.',
-  hero_image_url = '/images/placeholders/hero-editorial.jpg',
+  hero_image_url = '/images/landscape-placeholder.svg',
   promise_kicker_text = 'The gadget.ivo Promise',
   promise_title = 'Genuine Gadgets. Real Support.',
   promise_description = 'Every product at gadget.ivo is sourced from authorised distributors, quality-checked before dispatch and backed by warranty. Have a question? Our team is one WhatsApp message away.',
-  promise_image_url = '/images/placeholders/brand-story.jpg',
+  promise_image_url = '/images/landscape-placeholder.svg',
   announcement_background = '#000000',
   announcement_text_color = '#FFFFFF',
   announcement_text = case when announcement_text ~* 'lily|luxora|jewel|tarnish|pvd' then '' else announcement_text end,
@@ -47,8 +47,8 @@ set
       'ctaHref', '/products',
       'secondaryCtaLabel', 'Categories',
       'secondaryCtaHref', '/category',
-      'imageUrl', '/images/placeholders/hero-editorial.jpg',
-      'mobileImageUrl', '/images/placeholders/hero-editorial.jpg'
+      'imageUrl', '/images/landscape-placeholder.svg',
+      'mobileImageUrl', '/images/landscape-placeholder.svg'
     ),
     jsonb_build_object(
       'id', 'hero-2',
@@ -60,8 +60,8 @@ set
       'ctaHref', '/category/audio',
       'secondaryCtaLabel', 'Categories',
       'secondaryCtaHref', '/category',
-      'imageUrl', '/images/placeholders/new-arrivals-banner.jpg',
-      'mobileImageUrl', '/images/placeholders/new-arrivals-banner.jpg'
+      'imageUrl', '/images/landscape-placeholder.svg',
+      'mobileImageUrl', '/images/landscape-placeholder.svg'
     )
   ),
   category_showcase = jsonb_build_object(
@@ -71,13 +71,13 @@ set
       'name', 'Under ₹999',
       'href', '/products?maxPrice=999',
       'description', 'Chargers, cables, cases and everyday add-ons under ₹999.',
-      'image', '/images/placeholders/cat-accessories.jpg'
+      'image', '/images/landscape-placeholder.svg'
     ),
     'customCards', jsonb_build_array(
-      jsonb_build_object('name', 'Audio', 'href', '/category/audio', 'description', 'True-wireless earbuds, neckbands and Bluetooth speakers.', 'image', '/images/placeholders/cat-audio.jpg'),
-      jsonb_build_object('name', 'Wearables', 'href', '/category/wearables', 'description', 'Smartwatches and fitness bands with health tracking.', 'image', '/images/placeholders/cat-wearables.jpg'),
-      jsonb_build_object('name', 'Chargers & Power', 'href', '/category/power', 'description', 'Fast chargers, power banks and cables.', 'image', '/images/placeholders/cat-power.jpg'),
-      jsonb_build_object('name', 'Accessories', 'href', '/category/accessories', 'description', 'Cases, screen guards, stands and more.', 'image', '/images/placeholders/cat-accessories.jpg')
+      jsonb_build_object('name', 'Audio', 'href', '/category/audio', 'description', 'True-wireless earbuds, neckbands and Bluetooth speakers.', 'image', '/images/landscape-placeholder.svg'),
+      jsonb_build_object('name', 'Wearables', 'href', '/category/wearables', 'description', 'Smartwatches and fitness bands with health tracking.', 'image', '/images/landscape-placeholder.svg'),
+      jsonb_build_object('name', 'Chargers & Power', 'href', '/category/power', 'description', 'Fast chargers, power banks and cables.', 'image', '/images/landscape-placeholder.svg'),
+      jsonb_build_object('name', 'Accessories', 'href', '/category/accessories', 'description', 'Cases, screen guards, stands and more.', 'image', '/images/landscape-placeholder.svg')
     )
   ),
   invoice_template = coalesce(invoice_template, '{}'::jsonb) || jsonb_build_object(

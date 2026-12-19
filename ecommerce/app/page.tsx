@@ -13,6 +13,7 @@ import {
 } from '@/lib/server/catalog';
 import { HomeHeroCarousel } from '@/components/home/HomeHeroCarousel';
 import { ProductCard } from '@/components/product/ProductCard';
+import { resolveDisplayImage } from '@/components/ui/ImagePlaceholder';
 
 // ISR: cached for 5 minutes, refreshed on demand via /api/revalidate.
 export const revalidate = 300;
@@ -119,9 +120,10 @@ export default async function Home() {
     categories
   );
 
-  const bestsellers = products;
+  const bestsellers =
+    products.length > 2 && products.length % 2 === 1 ? products.slice(0, -1) : products;
   const storyImage =
-    bannerSettings.promiseImageUrl || '/images/placeholders/brand-story.jpg';
+    bannerSettings.promiseImageUrl || '/images/landscape-placeholder.svg';
 
   return (
     <>
@@ -151,7 +153,7 @@ export default async function Home() {
               >
                 <div className="relative h-20 w-20 sm:h-24 sm:w-24 overflow-hidden rounded-full bg-card border border-line/45 shadow-xs transition-all duration-300 group-hover:border-accent group-hover:shadow-sm">
                   <Image
-                    src={cat.image}
+                    src={resolveDisplayImage(cat.image)}
                     alt={cat.name}
                     fill
                     className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
@@ -175,18 +177,31 @@ export default async function Home() {
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
+
+          <div className="mt-7 flex justify-center">
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2 rounded-full bg-accent hover:bg-accent-strong text-white px-8 py-3 text-xs sm:text-sm font-sans font-semibold transition-all shadow-sm"
+            >
+              <span>Shop All</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </section>
 
         {/* ─── 4. TRUST / BENEFITS STRIP ───────────────────────────── */}
-        <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 py-5 sm:py-6">
+        <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 py-6 sm:py-8">
           <SectionHeader title="Why Gadgetivo" viewAllHref="/about" />
-          <div className="mt-4 rounded-2xl bg-surface-2/85 border border-line/40 px-5 sm:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <div className="mt-4 rounded-3xl bg-surface-2/85 border border-line/40 p-4 sm:p-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {BENEFITS.map(({ icon: Icon, title, subtitle }) => (
-              <div key={title} className="flex flex-col items-center text-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-card border border-line/35 text-accent shadow-xs">
-                  <Icon className="w-5 h-5 stroke-[1.6]" />
+              <div
+                key={title}
+                className="flex flex-col items-center text-center gap-2 rounded-2xl bg-card/85 border border-line/30 p-4 shadow-xs transition-all hover:-translate-y-0.5 hover:border-accent/40"
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent/8 border border-accent/15 text-accent">
+                  <Icon className="w-5 h-5 stroke-[1.75]" />
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col gap-0.5">
                   <span className="font-sans text-xs sm:text-sm font-bold text-ink">{title}</span>
                   <span className="text-[11px] text-ink-soft">{subtitle}</span>
                 </div>
@@ -196,14 +211,14 @@ export default async function Home() {
         </section>
 
         {/* ─── 5. CUSTOMER REVIEWS ─────────────────────────────────── */}
-        <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 py-5 sm:py-6">
+        <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 py-5 sm:py-7">
           <SectionHeader title="Customer Reviews" viewAllHref="/products" />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mt-4">
+          <div className="mt-4 flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {CUSTOMER_REVIEWS.map((review) => (
               <article
                 key={review.name}
-                className="flex flex-col justify-between rounded-2xl bg-card border border-line/40 p-5 shadow-xs"
+                className="flex flex-col justify-between w-[84%] min-w-[84%] sm:w-[60%] sm:min-w-[60%] md:w-auto md:min-w-0 shrink-0 snap-start rounded-2xl bg-card border border-line/40 p-5 shadow-xs transition-all hover:border-accent/45"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
@@ -212,7 +227,7 @@ export default async function Home() {
                         <Star key={idx} className="w-4 h-4 fill-current" />
                       ))}
                     </div>
-                    <span className="rounded-full bg-badge/15 px-2.5 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider text-badge">
+                    <span className="shrink-0 rounded-full bg-badge/15 px-2.5 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider text-badge">
                       Verified Buyer
                     </span>
                   </div>
@@ -221,9 +236,9 @@ export default async function Home() {
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-line/30 flex items-center justify-between text-xs font-sans">
-                  <span className="font-bold text-ink">{review.name}</span>
-                  <span className="text-ink-muted">{review.city} · {review.product}</span>
+                <div className="mt-4 pt-3 border-t border-line/30 flex items-center justify-between gap-2 text-xs font-sans">
+                  <span className="font-bold text-ink truncate">{review.name}</span>
+                  <span className="text-ink-muted truncate">{review.city} · {review.product}</span>
                 </div>
               </article>
             ))}
@@ -273,7 +288,7 @@ export default async function Home() {
 
             <div className="md:col-span-6 relative aspect-[4/3] sm:aspect-[16/10] w-full h-full">
               <Image
-                src={storyImage}
+                src={resolveDisplayImage(storyImage)}
                 alt={bannerSettings.promiseTitle}
                 fill
                 className="object-cover object-center"

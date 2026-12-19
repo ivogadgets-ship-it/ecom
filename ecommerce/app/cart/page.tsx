@@ -6,8 +6,7 @@ import Link from 'next/link';
 import { Minus, Plus, Trash2, ArrowRight, Truck, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { CouponModal } from '@/components/modals/CouponModal';
-
-const FREE_SHIPPING_THRESHOLD = 999;
+import { ImagePlaceholder, resolveDisplayImage } from '@/components/ui/ImagePlaceholder';
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, total } = useCartStore();
@@ -37,8 +36,6 @@ export default function CartPage() {
   }
 
   const finalTotal = Math.max(0, total - discount.amount);
-  const freeShippingProgress = Math.min(100, Math.round((total / FREE_SHIPPING_THRESHOLD) * 100));
-  const amountNeededForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - total);
 
   return (
     <>
@@ -62,26 +59,14 @@ export default function CartPage() {
             </Link>
           </div>
 
-          {/* Free Shipping Tracker */}
+          {/* Free Delivery Banner */}
           <div className="mb-10 rounded-2xl bg-surface-2/75 border border-line/45 p-4 sm:p-5 shadow-xs">
-            <div className="flex items-center justify-between text-xs sm:text-sm font-sans mb-2">
-              <span className="inline-flex items-center gap-2 font-medium text-ink">
-                <Truck className="w-4 h-4 text-accent" />
-                {amountNeededForFreeShipping === 0 ? (
-                  <span className="text-ink font-semibold">You have unlocked Complimentary Express Shipping!</span>
-                ) : (
-                  <span>
-                    Add <strong className="text-accent">₹{amountNeededForFreeShipping.toLocaleString('en-IN')}</strong> more to unlock Free Express Shipping
-                  </span>
-                )}
+            <div className="flex items-center justify-between text-xs sm:text-sm font-sans">
+              <span className="inline-flex items-center gap-2 font-semibold text-ink">
+                <Truck className="w-4 h-4 text-badge" />
+                <span>Complimentary Free Delivery across India (₹0 delivery fee)</span>
               </span>
-              <span className="text-ink-soft font-semibold tabular-nums">{freeShippingProgress}%</span>
-            </div>
-            <div className="w-full h-2 rounded-full bg-card/90 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-accent to-line transition-all duration-500 rounded-full"
-                style={{ width: `${freeShippingProgress}%` }}
-              />
+              <span className="text-badge font-bold">FREE</span>
             </div>
           </div>
 
@@ -95,9 +80,9 @@ export default function CartPage() {
                 >
                   <div className="relative aspect-square w-24 sm:w-28 overflow-hidden rounded-xl bg-surface-2/45 border border-line/35 flex-shrink-0">
                     {item.image ? (
-                      <Image src={item.image} alt={item.name} fill className="object-cover" sizes="112px" />
+                      <Image src={resolveDisplayImage(item.image)} alt={item.name} fill className="object-cover" sizes="112px" />
                     ) : (
-                      <div className="w-full h-full bg-surface-2" />
+                      <ImagePlaceholder className="h-full w-full" />
                     )}
                   </div>
 
@@ -190,13 +175,7 @@ export default function CartPage() {
 
                   <div className="flex justify-between text-ink-soft">
                     <span>Shipping</span>
-                    <span>
-                      {total >= FREE_SHIPPING_THRESHOLD || items.some((i) => i.is_free_delivery) ? (
-                        <span className="text-badge font-semibold">FREE</span>
-                      ) : (
-                        '₹69 (Free above ₹999)'
-                      )}
-                    </span>
+                    <span className="text-badge font-semibold">FREE</span>
                   </div>
 
                   <div className="flex justify-between text-ink-soft">

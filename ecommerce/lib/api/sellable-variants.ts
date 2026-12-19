@@ -188,7 +188,7 @@ export function projectProductRow(row: ProductRowLike): Product {
   const variants = projectSellableVariants(row.product_variants || [], productMedia);
   const defaultVariant = pickDefaultSellableVariant(variants);
   const effectiveImages = defaultVariant?.images?.length ? defaultVariant.images : productMedia;
-  const primaryImage = effectiveImages[0] || '/images/placeholders/product-fallback.jpg';
+  const primaryImage = effectiveImages[0] || '/images/landscape-placeholder.svg';
 
   return {
     id: row.id,

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { HomepageSlide } from '@/lib/server/app-settings';
+import { resolveDisplayImage } from '@/components/ui/ImagePlaceholder';
 
 type HomeHeroCarouselProps = {
   slides: HomepageSlide[];
@@ -131,7 +132,7 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
                   {hasDistinctMobileImage ? (
                     <>
                       <Image
-                        src={slide.imageUrl}
+                        src={resolveDisplayImage(slide.imageUrl)}
                         alt={slide.title}
                         fill
                         priority={isFirst}
@@ -141,7 +142,7 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
                         sizes="(min-width: 1024px) 50vw, 1px"
                       />
                       <Image
-                        src={slide.mobileImageUrl}
+                        src={resolveDisplayImage(slide.mobileImageUrl)}
                         alt={slide.title}
                         fill
                         priority={isFirst}
@@ -153,7 +154,7 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
                     </>
                   ) : (
                     <Image
-                      src={slide.imageUrl}
+                      src={resolveDisplayImage(slide.imageUrl)}
                       alt={slide.title}
                       fill
                       priority={isFirst}

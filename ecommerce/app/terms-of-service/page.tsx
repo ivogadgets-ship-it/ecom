@@ -52,14 +52,14 @@ export default function TermsOfServicePage() {
           <section className="rounded-2xl bg-card border border-line/40 p-6 sm:p-8 space-y-3 shadow-sm">
             <h2 className="text-xl font-heading text-ink">Returns &amp; Refunds</h2>
             <p>
-              Returns are accepted only for verified transit damage, wrong items or dead-on-arrival / defective units reported within 48 hours of delivery (as outlined in our Refund Policy).
+              Returns or replacements are accepted only for verified transit damage, wrong items, or dead-on-arrival / defective units reported within 48 hours of delivery, and <strong className="text-ink">require a continuous, unedited unboxing video</strong> recorded from opening the sealed parcel (as outlined in our Refund Policy).
             </p>
           </section>
 
           <section className="rounded-2xl bg-card border border-line/40 p-6 sm:p-8 space-y-3 shadow-sm">
             <h2 className="text-xl font-heading text-ink">Shipping &amp; Third-Party Links</h2>
             <p>
-              All orders are fulfilled through trusted courier partners across India, with delivery typically arriving within 7 days. While we strive for prompt dispatch within 24–48 hours, gadget.ivo is not liable for carrier transit delays beyond our reasonable control. Any external links displayed on this website are independent of gadget.ivo and accessed at your own discretion.
+              All orders across India ship with <strong className="text-ink">free delivery (zero delivery fee)</strong> through trusted courier partners, typically arriving within 7 days. While we strive for prompt dispatch within 24–48 hours, gadget.ivo is not liable for carrier transit delays beyond our reasonable control. Any external links displayed on this website are independent of gadget.ivo and accessed at your own discretion.
             </p>
           </section>
 

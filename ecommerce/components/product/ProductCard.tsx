@@ -7,6 +7,7 @@ import { Heart, ShoppingCart, Star } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useUserStore } from '@/store/userStore';
 import { toggleWishlistProduct } from '@/lib/api/wishlist';
+import { resolveDisplayImage } from '@/components/ui/ImagePlaceholder';
 
 interface ProductCardProps {
   product: {
@@ -87,7 +88,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-surface-2/45 border border-line/25">
           <Link href={`/product/${product.slug}`} className="relative block h-full w-full">
             <Image
-              src={product.image}
+              src={resolveDisplayImage(product.image)}
               alt={product.name}
               fill
               className={`object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 ${

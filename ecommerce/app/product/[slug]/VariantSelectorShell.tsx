@@ -7,6 +7,7 @@ import { ChevronRight, Share2, Star, CheckCircle2 } from "lucide-react";
 import { Product } from "@/lib/api/home";
 import { ProductActions } from "@/components/product/ProductActions";
 import { NoticeBanner } from "@/components/ui/NoticeBanner";
+import { resolveDisplayImage } from "@/components/ui/ImagePlaceholder";
 
 type OptionSchema = { name: string; values: string[] };
 type OptionValueState = {
@@ -116,6 +117,7 @@ export default function VariantSelectorShell({
   useEffect(() => {
     setActiveImageIndex(0);
     setShareState(null);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [product.id]);
 
   useEffect(() => {
@@ -174,7 +176,7 @@ export default function VariantSelectorShell({
 
   return (
     <main className="w-full bg-surface text-ink min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 md:px-12 py-10 md:py-16">
+      <div className="max-w-7xl mx-auto px-4 md:px-12 pt-6 md:pt-10 pb-12 md:pb-16">
         <style>{`
           @keyframes fadeImage {
             from { opacity: 0; transform: scale(0.98); }
@@ -215,7 +217,7 @@ export default function VariantSelectorShell({
                       aria-label={`View image ${i + 1} of ${images.length}`}
                     >
                       <Image
-                        src={img}
+                        src={resolveDisplayImage(img)}
                         alt={`${product.name} view ${i + 1}`}
                         fill
                         className="object-cover"
@@ -230,7 +232,7 @@ export default function VariantSelectorShell({
             <div className="relative flex-1 aspect-square w-full overflow-hidden rounded-2xl bg-card border border-line/40 shadow-xs">
               <Image
                 key={activeImage}
-                src={activeImage}
+                src={resolveDisplayImage(activeImage)}
                 alt={product.name}
                 fill
                 className="object-cover animate-fade-image"
@@ -358,7 +360,7 @@ export default function VariantSelectorShell({
                               <span className="flex items-center gap-3">
                                 {optionImage && (
                                   <span className="relative w-8 h-8 overflow-hidden rounded-lg flex-shrink-0 border border-line/40">
-                                    <Image src={optionImage} alt={val} fill className="object-cover" sizes="32px" />
+                                    <Image src={resolveDisplayImage(optionImage)} alt={val} fill className="object-cover" sizes="32px" />
                                   </span>
                                 )}
                                 <span className="flex flex-col items-start gap-1">

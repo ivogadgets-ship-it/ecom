@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Minus, Plus, Trash2, X, ArrowRight, Lock, ShoppingBag } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useEffect } from 'react';
+import { ImagePlaceholder, resolveDisplayImage } from './ImagePlaceholder';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -90,7 +91,11 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 className="flex gap-4 p-3.5 rounded-2xl bg-card border border-line/35 shadow-xs"
               >
                 <div className="relative aspect-square w-20 rounded-xl bg-surface-2/40 flex-shrink-0 overflow-hidden border border-line/35">
-                  {item.image && <Image src={item.image} alt={item.name} fill className="object-cover" sizes="80px" />}
+                  {item.image ? (
+                    <Image src={resolveDisplayImage(item.image)} alt={item.name} fill className="object-cover" sizes="80px" />
+                  ) : (
+                    <ImagePlaceholder className="h-full w-full" />
+                  )}
                 </div>
 
                 <div className="flex flex-col flex-1 min-w-0 justify-between py-0.5">

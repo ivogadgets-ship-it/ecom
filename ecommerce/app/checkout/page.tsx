@@ -11,6 +11,7 @@ import { ArrowLeft, Banknote, ChevronDown, CreditCard, Lock, ShoppingBag, Tag, T
 import { AddressModal } from '@/components/modals/AddressModal';
 import { CouponModal } from '@/components/modals/CouponModal';
 import { NoticeBanner } from '@/components/ui/NoticeBanner';
+import { ImagePlaceholder, resolveDisplayImage } from '@/components/ui/ImagePlaceholder';
 import { createCustomerAddress, getCustomerAddresses, updateCustomerAddress } from '@/lib/api/customer-addresses';
 import type { CustomerAddress, CustomerAddressInput } from '@/lib/customer-addresses';
 import { splitAddressFullName } from '@/lib/customer-addresses';
@@ -1017,9 +1018,9 @@ export default function CheckoutPage() {
             <div className="relative aspect-square h-16 w-16 shrink-0">
               <div className="relative h-full w-full overflow-hidden rounded-xl border border-line/45 bg-card">
                 {item.image ? (
-                  <Image src={item.image} alt={item.name} fill sizes="64px" className="object-cover" />
+                  <Image src={resolveDisplayImage(item.image)} alt={item.name} fill sizes="64px" className="object-cover" />
                 ) : (
-                  <ShoppingBag className="absolute inset-0 m-auto h-5 w-5 text-line" />
+                  <ImagePlaceholder className="h-full w-full" />
                 )}
               </div>
               <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-strong px-1.5 text-[11px] font-semibold text-surface">

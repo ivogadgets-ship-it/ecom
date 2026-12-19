@@ -35,8 +35,7 @@ export default function ShippingPolicyPage() {
               <div>
                 <h3 className="text-sm sm:text-base font-semibold text-ink mb-1.5">3. Shipping Charges</h3>
                 <ul className="list-disc pl-5 space-y-1.5">
-                  <li><strong className="text-ink">Orders of ₹999 and above:</strong> Complimentary FREE Shipping</li>
-                  <li><strong className="text-ink">Orders under ₹999:</strong> Flat ₹69 delivery charge across India</li>
+                  <li><strong className="text-ink">All Orders Across India:</strong> Complimentary FREE Delivery (₹0 delivery fee, no minimum order value)</li>
                 </ul>
               </div>
               <div>

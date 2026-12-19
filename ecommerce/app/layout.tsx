@@ -105,7 +105,7 @@ export default async function RootLayout({
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${openSans.variable} h-full antialiased scroll-smooth`}
+      className={`${openSans.variable} h-full antialiased scroll-pt-32`}
     >
       <head>
         <meta name="color-scheme" content="light dark" />
