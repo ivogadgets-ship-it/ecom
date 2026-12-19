@@ -10,6 +10,7 @@ import { AuthSessionSync } from "@/components/providers/AuthSessionSync";
 import { AnalyticsConsent } from "@/components/providers/AnalyticsConsent";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { AuthModal } from "@/components/modals/AuthModal";
+import { NavigationPreloader } from "@/components/ui/NavigationPreloader";
 import { getCachedHomeBannerSettings } from "@/lib/server/catalog";
 import { DEFAULT_SITE_URL, getSiteUrl } from "@/lib/server/site-url";
 import { BRAND } from "@/lib/brand";
@@ -151,6 +152,9 @@ export default async function RootLayout({
           </noscript>
         ) : null}
         <ThemeProvider>
+          <Suspense fallback={null}>
+            <NavigationPreloader />
+          </Suspense>
           <AuthSessionSync />
           <Suspense fallback={null}>
             <AnalyticsConsent />
