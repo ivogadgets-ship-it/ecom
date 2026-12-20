@@ -10,6 +10,7 @@ import {
   PackageCheck,
   Printer,
   Tag,
+  Wrench,
   X,
 } from 'lucide-react'
 import { getFulfillmentDisplayLabel, getPaymentDisplayLabel } from '@/lib/orders/workflow'
@@ -65,6 +66,7 @@ export function BulkActionsBar({
   onClearNotice,
   onApplyFulfillment,
   onApplyPayment,
+  onRepairHealth,
   onClearSelection,
 }: {
   selectedIds: string[]
@@ -73,6 +75,7 @@ export function BulkActionsBar({
   onClearNotice: () => void
   onApplyFulfillment: (status: string) => void
   onApplyPayment: (status: string) => void
+  onRepairHealth: () => void
   onClearSelection: () => void
 }) {
   const [batchFulfillmentStatus, setBatchFulfillmentStatus] = useState('')
@@ -138,7 +141,7 @@ export function BulkActionsBar({
     : notice
 
   return (
-    <div className="sticky bottom-4 z-30 rounded-2xl border border-gray-800 bg-gray-900 p-4 text-white shadow-2xl sm:p-5">
+    <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl lg:bottom-4 border border-gray-800 bg-gray-900 p-4 text-white shadow-2xl sm:p-5">
       <div className="flex flex-col gap-4">
         {/* Header Row */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -157,6 +160,19 @@ export function BulkActionsBar({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onRepairHealth}
+              disabled={isBatchWorking}
+              className="inline-flex items-center rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+            >
+              {isBatchWorking ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Wrench className="mr-2 h-4 w-4" />
+              )}
+              Repair Health
+            </button>
             <a
               href={exportSelectedUrl}
               className="inline-flex items-center rounded-xl border border-gray-700 bg-gray-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-gray-700 sm:text-sm"

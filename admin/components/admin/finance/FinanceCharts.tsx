@@ -15,7 +15,7 @@ interface FinanceChartsProps {
 
 export default function FinanceCharts({ data }: FinanceChartsProps) {
     return (
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
             <h3 className="text-lg font-bold text-gray-900 mb-6">Revenue & Expense Trend</h3>
             <div className="h-80 w-full">
                 <ResponsiveContainer width="100%" height="100%">

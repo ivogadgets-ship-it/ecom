@@ -262,8 +262,8 @@ export default function CategoryOrderDialog({ onClose, onSaved }: CategoryOrderD
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <div className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-xl bg-white shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4 backdrop-blur-sm">
+            <div className="flex w-full max-w-3xl flex-col bg-white shadow-2xl rounded-t-2xl sm:rounded-xl max-h-[92dvh] sm:max-h-[90vh] pb-[env(safe-area-inset-bottom)]">
                 <div className="flex items-start justify-between gap-4 border-b border-gray-100 p-5">
                     <div>
                         <h3 className="text-lg font-bold text-gray-900">Manage category order</h3>

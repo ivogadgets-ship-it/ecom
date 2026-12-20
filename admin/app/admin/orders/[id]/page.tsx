@@ -676,7 +676,7 @@ export default function OrderDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
-      <div className="flex flex-col gap-4 rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl sm:rounded-[28px] border border-gray-200 bg-white p-4 sm:p-6 shadow-sm lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-4">
           <button
             type="button"
@@ -688,7 +688,7 @@ export default function OrderDetailPage() {
           </button>
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl font-black text-gray-900">Order #{order.order_number || order.id.slice(0, 8)}</h1>
+              <h1 className="text-2xl sm:text-3xl font-black text-gray-900">Order #{order.order_number || order.id.slice(0, 8)}</h1>
               <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide ${getStatusBadge(order.status)}`}>
                 {getFulfillmentDisplayLabel(order.status as never)}
               </span>
@@ -778,7 +778,7 @@ export default function OrderDetailPage() {
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Grand Total</p>
-          <p className="mt-3 text-3xl font-black text-gray-900">{formatCurrency(totals.grand, order.currency || 'INR')}</p>
+          <p className="mt-3 text-2xl sm:text-3xl font-black text-gray-900">{formatCurrency(totals.grand, order.currency || 'INR')}</p>
           <p className="mt-1 text-sm text-gray-500">Payment method: {order.payment_method || 'Unknown'}</p>
         </div>
         <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -788,19 +788,19 @@ export default function OrderDetailPage() {
         </div>
         <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Items</p>
-          <p className="mt-3 text-3xl font-black text-gray-900">{editableItems.length}</p>
+          <p className="mt-3 text-2xl sm:text-3xl font-black text-gray-900">{editableItems.length}</p>
           <p className="mt-1 text-sm text-gray-500">{canEditItems ? 'Editable in current workflow state' : 'Locked by fulfillment/payment state'}</p>
         </div>
         <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Data Health</p>
-          <p className="mt-3 text-3xl font-black text-gray-900">{order.data_issues.length}</p>
+          <p className="mt-3 text-2xl sm:text-3xl font-black text-gray-900">{order.data_issues.length}</p>
           <p className="mt-1 text-sm text-gray-500">{order.data_issues.length === 0 ? 'Normalized record' : 'Issues flagged for review'}</p>
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.55fr_1fr]">
+      <div className="grid gap-4 sm:gap-6 xl:grid-cols-[1.55fr_1fr]">
         <div className="space-y-6">
-          <div className="rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl sm:rounded-[28px] border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">Header & Customer</h2>
@@ -1005,8 +1005,8 @@ export default function OrderDetailPage() {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-[28px] border border-gray-200 bg-white shadow-sm">
-            <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-6 py-4">
+          <div className="overflow-hidden rounded-2xl sm:rounded-[28px] border border-gray-200 bg-white shadow-sm">
+            <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 sm:px-6 py-4">
               <div>
                 <h2 className="text-lg font-bold text-gray-900">Line Items</h2>
                 <p className="text-sm text-gray-500">Edit quantity, price, and discounts safely. Inventory is adjusted only by the net quantity delta.</p>
@@ -1052,15 +1052,15 @@ export default function OrderDetailPage() {
               </div>
             </div>
 
-            {itemsFeedback && <p className="px-6 pt-4 text-sm text-gray-600">{itemsFeedback}</p>}
+            {itemsFeedback && <p className="px-4 sm:px-6 pt-4 text-sm text-gray-600">{itemsFeedback}</p>}
             {!canEditItems && (
-              <div className="px-6 pt-4 text-sm text-amber-700">
+              <div className="px-4 sm:px-6 pt-4 text-sm text-amber-700">
                 Line editing is locked after shipment, completion, return, or refund to protect inventory integrity.
               </div>
             )}
 
             {isEditingItems && (
-              <div className="border-b border-gray-100 px-6 py-4">
+              <div className="border-b border-gray-100 px-4 sm:px-6 py-4">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                   <input
@@ -1099,7 +1099,7 @@ export default function OrderDetailPage() {
 
             <div className="divide-y divide-gray-100">
               {editableItems.map((item, index) => (
-                <div key={`${item.variantId}-${index}`} className="flex flex-col gap-4 p-6">
+                <div key={`${item.variantId}-${index}`} className="flex flex-col gap-4 p-4 sm:p-6">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                     {item.image ? (
                       <div className="relative h-16 w-16 overflow-hidden rounded-xl border border-gray-100">
@@ -1172,7 +1172,7 @@ export default function OrderDetailPage() {
               ))}
             </div>
 
-            <div className="border-t border-gray-200 bg-gray-50 px-6 py-5">
+            <div className="border-t border-gray-200 bg-gray-50 px-4 sm:px-6 py-5">
               <div className="space-y-2 text-sm">
                 <div className="flex items-center justify-between text-gray-600">
                   <span>Subtotal</span>
@@ -1208,7 +1208,7 @@ export default function OrderDetailPage() {
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl sm:rounded-[28px] border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
             <div className="flex items-center gap-3">
               <History className="h-5 w-5 text-gray-400" />
               <div>
@@ -1236,7 +1236,7 @@ export default function OrderDetailPage() {
         </div>
 
         <div className="space-y-6">
-          <div className="rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl sm:rounded-[28px] border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
             <h2 className="text-lg font-bold text-gray-900">Workflow</h2>
             <p className="mt-2 text-sm text-gray-500">
               {order.sales_channel === 'pos'
@@ -1314,7 +1314,7 @@ export default function OrderDetailPage() {
           </div>
 
           {isOnline && (
-            <div className="rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl sm:rounded-[28px] border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold text-gray-900">Shipment & Delivery</h2>
@@ -1449,7 +1449,7 @@ export default function OrderDetailPage() {
             </div>
           )}
 
-          <div className="rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl sm:rounded-[28px] border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
             <h2 className="text-lg font-bold text-gray-900">Customer Snapshot</h2>
             <div className="mt-4 space-y-2">
               <p className="text-lg font-semibold text-gray-900">{order.customer_label}</p>
@@ -1474,7 +1474,7 @@ export default function OrderDetailPage() {
           </div>
 
           {order.payment_request_deliveries && order.payment_request_deliveries.length > 0 && (
-            <div className="rounded-[28px] border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl sm:rounded-[28px] border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
               <h2 className="text-lg font-bold text-gray-900">Payment Link History</h2>
               <p className="mt-1 text-sm text-gray-500">Recent payment-link deliveries for this order.</p>
               <div className="mt-4 space-y-4">
@@ -1522,8 +1522,8 @@ export default function OrderDetailPage() {
       />
 
       {refundOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+          <div className="w-full max-w-lg bg-white p-4 sm:p-6 shadow-2xl rounded-t-2xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto sm:max-h-[90vh] pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6">
             <h3 className="text-lg font-semibold text-gray-900">Issue Refund</h3>
             <div className="mt-4 space-y-4">
               <div>

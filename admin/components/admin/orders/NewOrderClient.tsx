@@ -199,7 +199,7 @@ export default function NewOrderClient({ initialCustomers }: { initialCustomers:
 
     return (
         <div className="max-w-6xl mx-auto pb-20">
-            <div className="flex items-center mb-8">
+            <div className="flex items-center mb-5 sm:mb-8">
                 <button onClick={() => router.back()} className="mr-4 p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
                     <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -209,14 +209,14 @@ export default function NewOrderClient({ initialCustomers }: { initialCustomers:
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-8">
                 <div className="lg:col-span-2 space-y-6">
                     {feedback && (
                         <div className={`p-3 rounded-lg border text-sm ${feedback.tone === 'error' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-green-50 border-green-200 text-green-700'}`}>
                             {feedback.message}
                         </div>
                     )}
-                    <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <div className="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
                         <h3 className="text-base font-semibold text-gray-900 mb-4">Order Items</h3>
 
                         <div className="relative mb-6">
@@ -300,13 +300,13 @@ export default function NewOrderClient({ initialCustomers }: { initialCustomers:
                                 </div>
                             </div>
                         ) : (
-                            <p className="text-center text-gray-500 py-8 text-sm">No items added yet.</p>
+                            <p className="text-center text-gray-500 py-6 sm:py-8 text-sm">No items added yet.</p>
                         )}
                     </div>
                 </div>
 
                 <div className="lg:col-span-1 space-y-6">
-                    <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <div className="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
                         <h3 className="text-base font-semibold text-gray-900 mb-4">Customer</h3>
 
                         {!showNewCustomer ? (
@@ -359,7 +359,7 @@ export default function NewOrderClient({ initialCustomers }: { initialCustomers:
                         )}
                     </div>
 
-                    <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <div className="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
                         <h3 className="text-base font-semibold text-gray-900 mb-4">Payment</h3>
                         <Select
                             label="Payment Status"

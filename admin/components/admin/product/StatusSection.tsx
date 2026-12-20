@@ -33,11 +33,11 @@ export default function StatusSection({
     initialData
 }: StatusSectionProps) {
     return (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden sticky top-8">
-            <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden md:sticky md:top-20">
+            <div className="px-4 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                 <h3 className="text-base font-semibold text-gray-900">Organization</h3>
             </div>
-            <div className="p-6 space-y-6">
+            <div className="p-4 sm:p-6 space-y-6">
                 <Select
                     label="Status *"
                     name="status"

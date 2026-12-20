@@ -20,7 +20,7 @@ export default function DetailsSection({ customizationTemplate, setCustomization
                 <h3 className="text-base font-semibold text-gray-900">Product Details</h3>
             </div>
             <div className="p-4 md:p-6 space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                     <Input
                         label="Brand"
                         name="brand"
@@ -36,7 +36,7 @@ export default function DetailsSection({ customizationTemplate, setCustomization
                         defaultValue={initialData?.material}
                     />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                     <Input
                         label="Origin"
                         name="origin_country"
@@ -52,7 +52,7 @@ export default function DetailsSection({ customizationTemplate, setCustomization
                         defaultValue={initialData?.collection}
                     />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                     <Input
                         label="Warranty Period"
                         name="warranty_period"
@@ -109,7 +109,7 @@ export default function DetailsSection({ customizationTemplate, setCustomization
                     </div>
                 </div>
 
-                <div className="pt-4 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="pt-4 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                     <Select
                         label="Shipping Class"
                         name="shipping_class"

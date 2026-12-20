@@ -577,23 +577,23 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
     }
 
     return (
-        <div className="max-w-4xl mx-auto pb-10">
-            <div className="flex items-center justify-between mb-8">
+        <div className="max-w-4xl mx-auto pb-4 lg:pb-10">
+            <div className="flex items-center justify-between mb-5 sm:mb-8">
                 <div className="flex items-center space-x-4">
-                    <button type="button" onClick={() => router.back()} className="p-2 -ml-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors">
+                    <button type="button" onClick={() => router.back()} aria-label="Back" className="hidden lg:block p-2 -ml-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors">
                         <ArrowLeft className="w-5 h-5" />
                     </button>
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">{initialProduct ? 'Edit Product' : 'Add New Product'}</h1>
-                        <p className="text-sm text-gray-500 mt-1">{initialProduct ? 'Update product details, variants, and inventory.' : 'Create a new product with details, variants, and inventory.'}</p>
+                        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">{initialProduct ? 'Edit Product' : 'Add New Product'}</h1>
+                        <p className="hidden sm:block text-sm text-gray-500 mt-1">{initialProduct ? 'Update product details, variants, and inventory.' : 'Create a new product with details, variants, and inventory.'}</p>
                     </div>
                 </div>
             </div>
 
             {/* Stepper */}
-            <div className="mb-10 px-4 mt-6">
+            <div className="mb-8 sm:mb-10 sm:px-4 mt-4 sm:mt-6">
                 <nav aria-label="Progress">
-                    <ol role="list" className="flex items-center w-full shadow-sm bg-white rounded-lg px-6 py-10 sm:px-10 border border-gray-100 relative z-0">
+                    <ol role="list" className="flex items-center w-full shadow-sm bg-white rounded-lg px-5 pt-6 pb-10 sm:py-10 sm:px-10 border border-gray-100 relative z-0">
                         {steps.map((step, stepIdx) => (
                             <li key={step.name} className={`relative flex items-center ${stepIdx !== steps.length - 1 ? 'flex-1' : ''}`}>
                                 <div className="flex flex-col items-center relative z-10 shrink-0">
@@ -623,7 +623,7 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                 </nav>
             </div>
 
-            <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-8 mt-[4.5rem]">
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5 sm:space-y-8 mt-[4.5rem]">
 
                 {/* Step 1: Basic Info */}
                 <div className={currentStep === 1 ? 'block' : 'hidden'}>
@@ -658,7 +658,7 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                 {/* Step 5: Pricing & Inventory */}
                 <div className={currentStep === 5 ? 'block' : 'hidden'}>
                     {options.length > 0 ? (
-                        <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-8 text-center">
+                        <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-5 sm:p-8 text-center">
                             <h3 className="text-lg font-medium text-blue-900 mb-2">Pricing & Inventory Handled by Variants</h3>
                             <p className="text-sm text-blue-700">This product has variants, so parent-level price, SKU, and quantity are ignored. Use the table in Step 4 to set each variant’s on-hand stock.</p>
 
@@ -690,14 +690,14 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                             </button>
                         </div>
                     ) : (
-                        <div className="space-y-8">
+                        <div className="space-y-5 sm:space-y-8">
                             {/* Pricing Card */}
                             <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                                <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+                                <div className="px-4 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                                     <h3 className="text-base font-semibold text-gray-900">Pricing</h3>
                                 </div>
-                                <div className="p-6">
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="p-4 sm:p-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                                         <Input
                                             label="Price *"
                                             name="price"
@@ -732,12 +732,12 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
 
                             {/* Inventory Card */}
                             <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                                <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+                                <div className="px-4 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                                     <h3 className="text-base font-semibold text-gray-900">Inventory</h3>
                                 </div>
-                                <div className="p-6">
+                                <div className="p-4 sm:p-6">
                                     <div className="space-y-6">
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                                             <Input
                                                 label="SKU (Stock Keeping Unit)"
                                                 name="sku"
@@ -753,7 +753,7 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                                                 defaultValue={initialPrimaryVariant?.barcode ?? undefined}
                                             />
                                         </div>
-                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                                             <Input
                                                 label="Quantity *"
                                                 name="quantity"
@@ -802,7 +802,7 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
 
                 {/* Step 6: Publish / Organization */}
                 <div className={currentStep === 6 ? 'block' : 'hidden'}>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8 items-start">
                         <StatusSection
                             categories={categories}
                             selectedParentId={selectedParentId}
@@ -812,11 +812,11 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                             loading={loading}
                             initialData={initialProduct}
                         />
-                        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden sticky top-8">
-                            <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+                        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden md:sticky md:top-20">
+                            <div className="px-4 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                                 <h3 className="text-base font-semibold text-gray-900">Search Engine Optimization</h3>
                             </div>
-                            <div className="p-6 space-y-4">
+                            <div className="p-4 sm:p-6 space-y-4">
                                 <Input
                                     label="SEO Title"
                                     name="seo_title"
@@ -849,12 +849,12 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                 ) : null}
 
                 {/* Navigation Buttons */}
-                <div className="pt-8 flex justify-between items-center bg-transparent mt-10 border-t border-gray-200">
+                <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 -mx-3 mt-6 flex items-center justify-between gap-3 border-t border-gray-200 bg-white/95 px-3 py-3 backdrop-blur sm:mx-0 lg:static lg:mt-10 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-8 lg:backdrop-blur-none">
                     <button
                         type="button"
                         onClick={prevStep}
                         disabled={currentStep === 1}
-                        className={`inline-flex justify-center items-center py-2.5 px-6 border shadow-sm text-sm font-medium rounded-lg transition-all ${currentStep === 1 ? 'opacity-0 pointer-events-none' : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900'}`}
+                        className={`inline-flex min-h-11 justify-center items-center py-2.5 px-4 sm:px-6 border shadow-sm text-sm font-medium rounded-lg transition-all ${currentStep === 1 ? 'opacity-0 pointer-events-none' : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900'}`}
                     >
                         <ArrowLeft className="w-4 h-4 mr-2" />
                         Back
@@ -864,7 +864,7 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                         type="button"
                         onClick={handlePrimaryAction}
                         disabled={loading}
-                        className={`inline-flex justify-center items-center py-2.5 px-6 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white transition-all disabled:opacity-70 disabled:cursor-not-allowed ${currentStep < steps.length ? 'bg-gray-900 hover:bg-black focus:ring-gray-900' : 'bg-[#0f9d58] hover:bg-[#0b8043] focus:ring-[#0f9d58]'} focus:outline-none focus:ring-2 focus:ring-offset-2`}
+                        className={`inline-flex min-h-11 justify-center items-center py-2.5 px-4 sm:px-6 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white transition-all disabled:opacity-70 disabled:cursor-not-allowed ${currentStep < steps.length ? 'bg-gray-900 hover:bg-black focus:ring-gray-900' : 'bg-[#0f9d58] hover:bg-[#0b8043] focus:ring-[#0f9d58]'} focus:outline-none focus:ring-2 focus:ring-offset-2`}
                     >
                         {currentStep < steps.length ? (
                             <>
@@ -891,8 +891,8 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
 
             {/* Variant Image Modal */}
             {editingVariantId && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-all">
-                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4 md:mx-auto flex flex-col max-h-[90vh]">
+                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm transition-all">
+                    <div className="bg-white shadow-2xl w-full max-w-2xl md:mx-auto flex flex-col rounded-t-2xl sm:rounded-xl max-h-[92dvh] sm:max-h-[90vh] pb-[env(safe-area-inset-bottom)]">
                         <div className="flex justify-between items-center p-4 md:p-6 border-b border-gray-100">
                             <div>
                                 <h3 className="text-lg font-bold text-gray-900">
@@ -907,7 +907,7 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                             </button>
                         </div>
 
-                        <div className="flex border-b border-gray-100 px-6">
+                        <div className="flex border-b border-gray-100 px-4 sm:px-6">
                             {['general', 'pricing', 'inventory', 'shipping'].map((tab) => (
                                 <button
                                     key={tab}
@@ -923,7 +923,7 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                             ))}
                         </div>
 
-                        <div className="p-6 overflow-y-auto">
+                        <div className="p-4 sm:p-6 overflow-y-auto">
                             {activeVariantTab === 'general' && (
                                 <div className="space-y-6">
                                     <ImageUpload
@@ -1076,7 +1076,7 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                                     </div>
                                     <div className="pt-4 border-t border-gray-100">
                                         <label className="block text-sm font-medium text-gray-700 mb-2">Dimensions (L x W x H)</label>
-                                        <div className="grid grid-cols-4 gap-4">
+                                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                                             <Input
                                             label="Length"
                                             type="number"
@@ -1133,7 +1133,7 @@ export default function ProductForm({ initialProduct }: { initialProduct?: Initi
                             )}
                         </div>
 
-                        <div className="p-6 bg-gray-50 border-t border-gray-100 rounded-b-xl flex justify-end">
+                        <div className="p-4 sm:p-6 bg-gray-50 border-t border-gray-100 rounded-b-xl flex justify-end">
                             <button
                                 type="button"
                                 onClick={() => setEditingVariantId(null)}

@@ -71,7 +71,7 @@ export default function ConfirmationDialog({
                     <div className="mt-6 flex flex-col sm:flex-row-reverse gap-3">
                         <button
                             type="button"
-                            className={`inline-flex w-full justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-sm sm:w-auto ${getConfirmButtonStyles()} disabled:opacity-70 disabled:cursor-not-allowed`}
+                            className={`inline-flex min-h-11 sm:min-h-0 w-full items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-sm sm:w-auto ${getConfirmButtonStyles()} disabled:opacity-70 disabled:cursor-not-allowed`}
                             onClick={onConfirm}
                             disabled={loading}
                         >
@@ -79,7 +79,7 @@ export default function ConfirmationDialog({
                         </button>
                         <button
                             type="button"
-                            className="inline-flex w-full justify-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto"
+                            className="inline-flex min-h-11 sm:min-h-0 w-full items-center justify-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto"
                             onClick={onClose}
                             disabled={loading}
                         >

@@ -55,8 +55,8 @@ export default function CreateUserModal({ roles }: CreateUserModalProps) {
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl p-6 relative">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm">
+            <div className="bg-white w-full max-w-md shadow-2xl p-4 sm:p-6 relative rounded-t-2xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto sm:max-h-[90vh] pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6">
                 <button
                     onClick={() => setIsOpen(false)}
                     className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"

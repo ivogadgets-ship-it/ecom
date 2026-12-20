@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useTransition } from 'react'
+import { useMemo, useRef, useState, useTransition } from 'react'
 import { BadgePercent, Plus, Power, Save, Search, Trash2 } from 'lucide-react'
 import type { CouponInput, CouponRow } from '@/lib/actions/coupon-actions'
 import { deleteCoupon, saveCoupon, toggleCouponStatus } from '@/lib/actions/coupon-actions'
@@ -101,6 +101,13 @@ export default function CouponManager({ initialCoupons }: CouponManagerProps) {
     const [query, setQuery] = useState('')
     const [form, setForm] = useState<CouponFormState>(emptyForm)
     const [feedback, setFeedback] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
+    const formRef = useRef<HTMLDivElement>(null)
+    // On stacked (phone/tablet) layouts the editor sits below the list: bring it into view.
+    const revealForm = () => {
+        if (window.matchMedia('(max-width: 1279px)').matches) {
+            requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+        }
+    }
     const [isPending, startTransition] = useTransition()
 
     const filteredCoupons = useMemo(() => {
@@ -118,11 +125,13 @@ export default function CouponManager({ initialCoupons }: CouponManagerProps) {
     const handleEdit = (coupon: CouponRow) => {
         setForm(toFormState(coupon))
         setFeedback(null)
+        revealForm()
     }
 
     const handleCreateNew = () => {
         setForm(emptyForm)
         setFeedback(null)
+        revealForm()
     }
 
     const handleSave = () => {
@@ -200,16 +209,16 @@ export default function CouponManager({ initialCoupons }: CouponManagerProps) {
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Coupons</h1>
-                    <p className="text-sm text-gray-500">Create storefront discount codes, manage limits, and control their availability.</p>
+        <div className="space-y-4 sm:space-y-6">
+            <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                    <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Coupons</h1>
+                    <p className="hidden text-sm text-gray-500 sm:block">Create storefront discount codes, manage limits, and control their availability.</p>
                 </div>
                 <button
                     type="button"
                     onClick={handleCreateNew}
-                    className="inline-flex items-center rounded-lg bg-gray-900 px-4 py-2 text-white hover:bg-black transition-colors"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-gray-900 px-4 py-2 text-white hover:bg-black transition-colors"
                 >
                     <Plus className="mr-2 h-4 w-4" />
                     New Coupon
@@ -222,21 +231,68 @@ export default function CouponManager({ initialCoupons }: CouponManagerProps) {
                 </div>
             ) : null}
 
-            <div className="grid gap-6 xl:grid-cols-[1.2fr,0.8fr]">
+            <div className="grid gap-4 sm:gap-6 xl:grid-cols-[1.2fr,0.8fr]">
                 <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-                    <div className="border-b border-gray-200 p-4">
+                    <div className="border-b border-gray-200 p-3 sm:p-4">
                         <div className="relative max-w-md">
                             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                             <input
                                 value={query}
                                 onChange={(event) => setQuery(event.target.value)}
+                                type="search"
                                 placeholder="Search code or description..."
-                                className="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-4 text-sm focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20"
+                                className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 text-base sm:text-sm focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900/20"
                             />
                         </div>
                     </div>
 
-                    <div className="overflow-x-auto">
+                    {/* Phone list */}
+                    <ul className="divide-y divide-gray-100 md:hidden">
+                        {filteredCoupons.map((coupon) => (
+                            <li key={coupon.id} className={`px-4 py-3 ${selectedCoupon?.id === coupon.id ? 'bg-gray-50' : ''}`}>
+                                <div className="flex items-start justify-between gap-3">
+                                    <button type="button" onClick={() => handleEdit(coupon)} className="min-w-0 flex-1 text-left">
+                                        <span className="flex items-center gap-2">
+                                            <span className="truncate font-mono text-sm font-bold text-gray-900">{coupon.code}</span>
+                                            <span className={`inline-flex shrink-0 rounded-full px-2 text-[11px] font-semibold leading-5 ${coupon.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>
+                                                {coupon.is_active ? 'Active' : 'Paused'}
+                                            </span>
+                                        </span>
+                                        <span className="mt-0.5 block text-sm text-gray-700">
+                                            {coupon.discount_type === 'percentage' ? `${coupon.discount_value}% off` : `₹${coupon.discount_value} off`}
+                                            <span className="text-gray-400"> · min ₹{coupon.min_order_value}</span>
+                                        </span>
+                                        <span className="block text-xs text-gray-500">
+                                            {coupon.used_count} used{coupon.usage_limit ? ` of ${coupon.usage_limit}` : ''} · {formatSchedule(coupon)}
+                                        </span>
+                                    </button>
+                                    <div className="flex shrink-0 gap-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleToggle(coupon)}
+                                            disabled={isPending}
+                                            aria-label={coupon.is_active ? 'Pause coupon' : 'Activate coupon'}
+                                            className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-700 active:bg-gray-100 disabled:opacity-50"
+                                        >
+                                            <Power className="h-4 w-4" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDelete(coupon)}
+                                            disabled={isPending}
+                                            aria-label="Delete coupon"
+                                            className="flex h-10 w-10 items-center justify-center rounded-lg border border-rose-200 text-rose-600 active:bg-rose-50 disabled:opacity-50"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </li>
+                        ))}
+                        {filteredCoupons.length === 0 && <li className="px-4 py-10 text-center text-sm text-gray-500">No coupons found.</li>}
+                    </ul>
+
+                    <div className="hidden overflow-x-auto md:block">
                         <table className="w-full text-left">
                             <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
                                 <tr>
@@ -319,8 +375,8 @@ export default function CouponManager({ initialCoupons }: CouponManagerProps) {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-                    <div className="border-b border-gray-200 p-5">
+                <div ref={formRef} className="scroll-mt-20 rounded-xl border border-gray-200 bg-white shadow-sm">
+                    <div className="border-b border-gray-200 p-4 sm:p-5">
                         <div className="flex items-center gap-3">
                             <div className="rounded-lg bg-gray-100 p-2">
                                 <BadgePercent className="h-5 w-5 text-gray-700" />

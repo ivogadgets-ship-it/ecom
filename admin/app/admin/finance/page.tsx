@@ -28,43 +28,43 @@ export default async function FinancePage({ searchParams }: Props) {
             </div>
 
             {/* KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-3 bg-green-50 rounded-xl text-green-600">
                             <TrendingUp className="w-6 h-6" />
                         </div>
                         <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Revenue</span>
                     </div>
-                    <div className="text-3xl font-black text-gray-900">₹{stats.revenue.toLocaleString()}</div>
+                    <div className="text-2xl sm:text-3xl font-black text-gray-900">₹{stats.revenue.toLocaleString()}</div>
                     <p className="text-sm text-gray-500 mt-1">Gross sales from all orders</p>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-3 bg-red-50 rounded-xl text-red-600">
                             <TrendingDown className="w-6 h-6" />
                         </div>
                         <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Expenses</span>
                     </div>
-                    <div className="text-3xl font-black text-gray-900">₹{stats.expenses.toLocaleString()}</div>
+                    <div className="text-2xl sm:text-3xl font-black text-gray-900">₹{stats.expenses.toLocaleString()}</div>
                     <p className="text-sm text-gray-500 mt-1">Operational costs + Overheads</p>
                 </div>
 
-                <div className="bg-secondary text-white p-6 rounded-2xl shadow-lg shadow-gray-200 bg-gradient-to-br from-gray-900 to-black">
+                <div className="bg-secondary text-white p-4 sm:p-6 rounded-2xl shadow-lg shadow-gray-200 bg-gradient-to-br from-gray-900 to-black">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-3 bg-white/10 rounded-xl text-white backdrop-blur-sm">
                             <Wallet className="w-6 h-6" />
                         </div>
                         <span className="text-xs font-bold text-gray-300 uppercase tracking-wider">Net Profit</span>
                     </div>
-                    <div className="text-3xl font-black text-white">₹{stats.profit.toLocaleString()}</div>
+                    <div className="text-2xl sm:text-3xl font-black text-white">₹{stats.profit.toLocaleString()}</div>
                     <p className="text-sm text-gray-300 mt-1">Revenue - Expenses</p>
                 </div>
             </div>
 
             {/* Charts & Expense List Split */}
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
                 {/* Left: Charts (2/3 width) */}
                 <div className="xl:col-span-2 space-y-6">
                     <FinanceCharts data={stats.chartData} />

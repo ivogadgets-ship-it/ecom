@@ -55,7 +55,7 @@ export default function VariantsSection({
                                         <Trash2 className="w-4 h-4" />
                                     </button>
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
                                     <div className="md:col-span-4">
                                         <Input
                                             label="Option Name *"
@@ -106,7 +106,7 @@ export default function VariantsSection({
                         ))}
                     </div>
                 ) : (
-                    <div className="text-center py-8 border-2 border-dashed border-gray-200 rounded-lg bg-gray-50">
+                    <div className="text-center py-6 sm:py-8 border-2 border-dashed border-gray-200 rounded-lg bg-gray-50">
                         <p className="text-sm text-gray-500">No options added. Add options like Size or Color to generate variants.</p>
                     </div>
                 )}

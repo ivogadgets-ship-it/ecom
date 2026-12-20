@@ -49,7 +49,7 @@ export default function ExpenseList({ initialExpenses }: ExpenseListProps) {
 
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col h-full">
-            <div className="p-6 border-b border-gray-100 flex justify-between items-center">
+            <div className="p-4 sm:p-6 border-b border-gray-100 flex justify-between items-center">
                 <h3 className="text-lg font-bold text-gray-900">Recent Expenses</h3>
                 <button
                     onClick={() => setIsModalOpen(true)}
@@ -61,7 +61,7 @@ export default function ExpenseList({ initialExpenses }: ExpenseListProps) {
 
             <div className="flex-1 overflow-y-auto max-h-[500px] p-2">
                 {initialExpenses.length === 0 ? (
-                    <div className="p-8 text-center text-gray-400">No expenses recorded</div>
+                    <div className="p-5 sm:p-8 text-center text-gray-400">No expenses recorded</div>
                 ) : (
                     <div className="space-y-2">
                         {initialExpenses.map(expense => (
@@ -90,13 +90,13 @@ export default function ExpenseList({ initialExpenses }: ExpenseListProps) {
 
             {/* ADD EXPENSE MODAL */}
             {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                    <div className="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden animate-in zoom-in duration-200">
-                        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4">
+                    <div className="bg-white w-full max-w-md shadow-xl animate-in zoom-in duration-200 rounded-t-2xl sm:rounded-2xl max-h-[92dvh] overflow-y-auto sm:max-h-[90vh] pb-[env(safe-area-inset-bottom)]">
+                        <div className="px-4 sm:px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
                             <h3 className="font-bold text-gray-900">Add New Expense</h3>
                             <button onClick={() => setIsModalOpen(false)}><X className="w-5 h-5 text-gray-400 hover:text-gray-600" /></button>
                         </div>
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
                             <div>
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Title</label>
                                 <input

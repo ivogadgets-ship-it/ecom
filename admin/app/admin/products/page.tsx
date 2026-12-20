@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getProducts } from '@/lib/actions/product-actions'
 import { getCategoryOptions } from '@/lib/actions/category-actions'
-import { Plus, Search, Edit, ImageOff, Download } from 'lucide-react'
+import { Plus, Search, Edit, ImageOff, Download, ChevronRight } from 'lucide-react'
 import DeleteProductButton from '@/components/admin/product/DeleteProductButton'
 
 export default async function ProductsPage({
@@ -39,43 +39,47 @@ export default async function ProductsPage({
         : Boolean(products && products.length === limit)
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-                <div className="flex gap-2">
+        <div className="space-y-4 sm:space-y-6">
+            <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                    <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Products</h1>
+                    {typeof count === 'number' && <p className="text-sm text-gray-500">{count} total</p>}
+                </div>
+                <div className="flex shrink-0 gap-2">
                     <a
                         href="/api/admin/exports/products"
-                        className="flex items-center px-3 py-2 bg-white text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50"
+                        aria-label="Export CSV"
+                        className="flex min-h-11 items-center rounded-lg border border-gray-200 bg-white px-3 text-gray-700 hover:bg-gray-50"
                     >
-                        <Download className="w-4 h-4 mr-2" /> Export CSV
+                        <Download className="h-4 w-4 sm:mr-2" /> <span className="hidden sm:inline">Export CSV</span>
                     </a>
                     <Link
                         href="/admin/products/new"
-                        className="flex items-center px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-black transition-colors"
+                        className="flex min-h-11 items-center rounded-lg bg-gray-900 px-4 text-white transition-colors hover:bg-black"
                     >
-                        <Plus className="w-5 h-5 mr-2" />
-                        Add Product
+                        <Plus className="mr-1.5 h-5 w-5" />
+                        <span>Add<span className="hidden sm:inline"> Product</span></span>
                     </Link>
                 </div>
             </div>
 
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                <form action="/admin/products" method="GET" className="flex flex-wrap items-center gap-3">
-                    <div className="relative flex-1 min-w-[220px] max-w-md">
+            <div className="bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-gray-100">
+                <form action="/admin/products" method="GET" className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                    <div className="relative col-span-2 sm:flex-1 sm:min-w-[220px] sm:max-w-md">
                         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                         <input
-                            type="text"
+                            type="search"
                             name="q"
                             defaultValue={query}
                             placeholder="Search products..."
-                            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                            className="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                         />
                     </div>
                     <select
                         name="category"
                         defaultValue={selectedCategory}
                         aria-label="Filter by category"
-                        className="px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                        className="min-w-0 px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-base sm:text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                     >
                         <option value="">All Categories</option>
                         {parentCategories.map((parent) => {
@@ -95,14 +99,14 @@ export default async function ProductsPage({
                     </select>
                     <button
                         type="submit"
-                        className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-black transition-colors"
+                        className="px-4 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-black transition-colors"
                     >
                         Apply
                     </button>
                     {(query || selectedCategory) && (
                         <Link
                             href="/admin/products"
-                            className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                            className="col-span-2 text-center px-3 py-2.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
                         >
                             Clear
                         </Link>
@@ -111,26 +115,61 @@ export default async function ProductsPage({
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="overflow-x-auto">
-                    {error && (
-                        <div className="px-6 py-4 text-sm text-red-700 bg-red-50 border-b border-red-100">
-                            {error}
-                        </div>
+                {error && (
+                    <div className="px-4 sm:px-6 py-4 text-sm text-red-700 bg-red-50 border-b border-red-100">
+                        {error}
+                    </div>
+                )}
+
+                {/* Phone list */}
+                <ul className="divide-y divide-gray-100 md:hidden">
+                    {(products ?? []).map((product) => (
+                        <li key={product.id} className="flex items-center gap-3 pl-3 pr-1">
+                            <Link href={`/admin/products/${product.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-3 active:bg-gray-50">
+                                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 text-gray-400">
+                                    {product.product_media?.[0]?.media_url ? (
+                                        <Image src={product.product_media[0].media_url} alt="" fill className="object-cover" sizes="56px" />
+                                    ) : (
+                                        <ImageOff className="h-5 w-5" />
+                                    )}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <p className="line-clamp-2 text-sm font-semibold leading-snug text-gray-900">{product.title}</p>
+                                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                        <span className={`inline-flex rounded-full px-2 text-[11px] font-semibold leading-5 ${product.status === 'active' ? 'bg-green-100 text-green-800' : product.status === 'draft' ? 'bg-gray-100 text-gray-700' : 'bg-red-100 text-red-800'}`}>
+                                            {product.status}
+                                        </span>
+                                        <span className="truncate text-xs text-gray-500">{product.categories?.name ?? 'Uncategorized'}</span>
+                                        {product.is_free_delivery && (
+                                            <span className="inline-flex rounded-full bg-emerald-100 px-2 text-[11px] font-semibold leading-5 text-emerald-800">Free delivery</span>
+                                        )}
+                                    </div>
+                                </div>
+                                <ChevronRight className="h-4 w-4 shrink-0 text-gray-300" />
+                            </Link>
+                            <DeleteProductButton id={product.id} title={product.title} />
+                        </li>
+                    ))}
+                    {products?.length === 0 && (
+                        <li className="px-4 py-12 text-center text-sm text-gray-500">No products found. Start by adding one!</li>
                     )}
+                </ul>
+
+                <div className="hidden overflow-x-auto md:block">
                     <table className="w-full text-left">
                         <thead className="bg-gray-50 border-b border-gray-200">
                             <tr>
-                                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Product</th>
-                                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Category</th>
-                                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                                <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Product</th>
+                                <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Category</th>
+                                <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
                                 {/* Type and Vendor removed per request */}
-                                <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Actions</th>
+                                <th className="px-4 sm:px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-200">
                             {(products ?? []).map((product) => (
                                 <tr key={product.id} className="hover:bg-gray-50 transition-colors">
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
                                         <div className="flex items-center">
                                             <div className="relative flex-shrink-0 h-12 w-12 bg-gray-100 rounded-md flex items-center justify-center text-gray-400 overflow-hidden">
                                                 {product.product_media?.[0]?.media_url ? (
@@ -158,7 +197,7 @@ export default async function ProductsPage({
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                                         {product.categories?.name ? (
                                             <span className="px-2.5 py-0.5 inline-flex text-xs font-medium rounded-full bg-gray-100 text-gray-800">
                                                 {product.categories.name}
@@ -167,7 +206,7 @@ export default async function ProductsPage({
                                             <span className="text-xs text-gray-400">Uncategorized</span>
                                         )}
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
                                         <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.status === 'active' ? 'bg-green-100 text-green-800' :
                                             product.status === 'draft' ? 'bg-gray-100 text-gray-800' :
                                                 'bg-red-100 text-red-800'
@@ -175,7 +214,7 @@ export default async function ProductsPage({
                                             {product.status}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                         <div className="flex items-center justify-end space-x-2">
                                             <Link href={`/admin/products/${product.id}`} className="text-gray-500 hover:text-gray-900 p-1 hover:bg-gray-100 rounded">
                                                 <Edit className="w-5 h-5" />
@@ -187,7 +226,7 @@ export default async function ProductsPage({
                             ))}
                             {products?.length === 0 && (
                                 <tr>
-                                    <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
+                                    <td colSpan={5} className="px-4 sm:px-6 py-12 text-center text-gray-500">
                                         No products found. Start by adding one!
                                     </td>
                                 </tr>
@@ -197,7 +236,7 @@ export default async function ProductsPage({
                 </div>
 
                 {/* Pagination */}
-                <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+                <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-200 flex items-center justify-between gap-3">
                     <div className="text-sm text-gray-500">
                         Page {currentPage} of {totalPages}
                     </div>
@@ -205,7 +244,7 @@ export default async function ProductsPage({
                         {/* Prev */}
                         <Link
                             href={hasPrev ? buildPageHref(currentPage - 1) : '#'}
-                            className={`px-3 py-1 border border-gray-300 rounded-md text-sm font-medium transition ${hasPrev
+                            className={`flex min-h-10 items-center px-3 py-1 border border-gray-300 rounded-md text-sm font-medium transition ${hasPrev
                                 ? 'text-gray-700 bg-white hover:bg-gray-50 hover:text-gray-900'
                                 : 'text-gray-400 bg-gray-50 cursor-not-allowed'
                                 }`}
@@ -216,7 +255,7 @@ export default async function ProductsPage({
                         {/* Next */}
                         <Link
                             href={hasNext ? buildPageHref(currentPage + 1) : '#'}
-                            className={`px-3 py-1 border border-gray-300 rounded-md text-sm font-medium transition ${hasNext
+                            className={`flex min-h-10 items-center px-3 py-1 border border-gray-300 rounded-md text-sm font-medium transition ${hasNext
                                 ? 'text-gray-700 bg-white hover:bg-gray-50 hover:text-gray-900'
                                 : 'text-gray-400 bg-gray-50 cursor-not-allowed'
                                 }`}

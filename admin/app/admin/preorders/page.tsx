@@ -305,7 +305,7 @@ export default function AdminPreordersPage() {
 
     return (
         <div className="max-w-6xl mx-auto pb-10">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 sm:mb-8">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Preorders</h1>
                     <p className="text-sm text-gray-500 mt-1">Review preorder reservations and move them through fulfillment.</p>
@@ -346,25 +346,25 @@ export default function AdminPreordersPage() {
                 </div>
             )}
 
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
                 <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                         <tr>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reserved</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                            <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                            <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                            <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reserved</th>
+                            <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th className="px-4 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
                         {loading ? (
                             <tr>
-                                <td colSpan={5} className="px-6 py-12 text-center text-gray-500">Loading preorders...</td>
+                                <td colSpan={5} className="px-4 sm:px-6 py-12 text-center text-gray-500">Loading preorders...</td>
                             </tr>
                         ) : preorders.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="px-6 py-12 text-center text-gray-500">No preorders found for this filter.</td>
+                                <td colSpan={5} className="px-4 sm:px-6 py-12 text-center text-gray-500">No preorders found for this filter.</td>
                             </tr>
                         ) : (
                             visiblePreorders.map((preorder) => {
@@ -377,7 +377,7 @@ export default function AdminPreordersPage() {
 
                                 return (
                                     <tr key={preorder.id} className="hover:bg-gray-50 transition-colors align-top">
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 sm:px-6 py-4">
                                             <div className="space-y-1">
                                                 {productId ? (
                                                     <Link href={`/admin/products/${productId}`} className="text-sm font-medium text-gray-900 hover:text-black">
@@ -393,20 +393,20 @@ export default function AdminPreordersPage() {
                                                 ) : null}
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 sm:px-6 py-4">
                                             <div className="text-sm text-gray-900">{customerName || preorder.customers?.email || 'Guest customer'}</div>
                                             <div className="text-xs text-gray-500 mt-1">{preorder.customers?.email || '-'}</div>
                                             <div className="text-xs text-gray-500">{preorder.customers?.phone || '-'}</div>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                             {new Date(preorder.created_at).toLocaleDateString()}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
+                                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
                                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${statusClasses[preorder.status || 'pending'] || 'bg-gray-100 text-gray-800'}`}>
                                                 {preorder.status || 'pending'}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 sm:px-6 py-4">
                                             <div className="flex flex-wrap justify-end gap-2">
                                                 {!preorder.order_id && preorder.status !== 'cancelled' && (
                                                     <button

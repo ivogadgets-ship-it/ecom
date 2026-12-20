@@ -49,9 +49,9 @@ export default function SupplierForm({ supplier, onClose, onSuccess }: SupplierF
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full flex flex-col max-h-[90vh]">
-                <div className="flex justify-between items-center p-6 border-b border-gray-100">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
+            <div className="bg-white shadow-2xl max-w-lg w-full flex flex-col rounded-t-2xl sm:rounded-xl max-h-[92dvh] sm:max-h-[90vh] pb-[env(safe-area-inset-bottom)]">
+                <div className="flex justify-between items-center p-4 sm:p-6 border-b border-gray-100">
                     <h3 className="text-lg font-bold text-gray-900">
                         {supplier ? 'Edit Supplier' : 'Add New Supplier'}
                     </h3>
@@ -60,7 +60,7 @@ export default function SupplierForm({ supplier, onClose, onSuccess }: SupplierF
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
+                <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
                     <Input
                         label="Company Name"
                         name="name"

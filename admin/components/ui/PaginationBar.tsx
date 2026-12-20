@@ -7,7 +7,7 @@ type PaginationBarProps = {
   onPageChange: (page: number) => void
 }
 
-const baseButton = 'px-3 py-1 border border-gray-300 rounded-md text-sm font-medium transition'
+const baseButton = 'min-h-10 px-3 py-1 border border-gray-300 rounded-md text-sm font-medium transition'
 
 export default function PaginationBar({ page, totalItems, pageSize = 10, onPageChange }: PaginationBarProps) {
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize))
@@ -22,11 +22,11 @@ export default function PaginationBar({ page, totalItems, pageSize = 10, onPageC
   const btnDisabled = 'text-gray-400 bg-gray-50 cursor-not-allowed'
 
   return (
-    <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
-      <div className="text-sm text-gray-500">
+    <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-200 flex items-center justify-between gap-3">
+      <div className="min-w-0 text-xs sm:text-sm text-gray-500">
         {totalItems === 0 ? 'No records' : `Showing ${start}-${end} of ${totalItems}`}
       </div>
-      <div className="flex space-x-2">
+      <div className="flex shrink-0 space-x-2">
         <button
           type="button"
           onClick={() => hasPrev && onPageChange(safePage - 1)}

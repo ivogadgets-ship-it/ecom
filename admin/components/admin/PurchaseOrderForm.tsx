@@ -144,7 +144,7 @@ export default function PurchaseOrderForm() {
 
     return (
         <form onSubmit={handleSubmit} className="max-w-5xl mx-auto pb-10">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center justify-between mb-5 sm:mb-8">
                 <div className="flex items-center space-x-4">
                     <button type="button" onClick={() => router.back()} className="p-2 -ml-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors">
                         <ArrowLeft className="w-5 h-5" />
@@ -169,12 +169,12 @@ export default function PurchaseOrderForm() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-8">
                 {/* Left Column - Order Infos */}
                 <div className="lg:col-span-2 space-y-6">
                     {/* Items Card */}
                     <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden min-h-[400px]">
-                        <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                        <div className="px-4 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                             <h3 className="text-base font-semibold text-gray-900">Order Items</h3>
                             <button
                                 type="button"
@@ -201,7 +201,7 @@ export default function PurchaseOrderForm() {
                                 </button>
                             </div>
                         ) : (
-                            <div className="p-0">
+                            <div className="overflow-x-auto">
                                 <table className="min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>
@@ -265,7 +265,7 @@ export default function PurchaseOrderForm() {
 
                 {/* Right Column - Supplier & Settings */}
                 <div className="lg:col-span-1 space-y-6">
-                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden p-6 space-y-4">
+                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden p-4 sm:p-6 space-y-4">
                         <h3 className="font-semibold text-gray-900 border-b border-gray-100 pb-3">Supplier Details</h3>
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">Supplier</label>
@@ -304,8 +304,8 @@ export default function PurchaseOrderForm() {
 
             {/* Item Search Modal */}
             {isAddingItem && (
-                <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-black/60 backdrop-blur-sm">
-                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl flex flex-col max-h-[80vh]">
+                <div className="fixed inset-0 z-50 flex items-end sm:items-start justify-center sm:pt-20 p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
+                    <div className="bg-white shadow-2xl w-full max-w-xl flex flex-col rounded-t-2xl sm:rounded-xl max-h-[92dvh] sm:max-h-[80vh] pb-[env(safe-area-inset-bottom)]">
                         <div className="p-4 border-b border-gray-100 flex items-center gap-3">
                             <Search className="w-5 h-5 text-gray-400" />
                             <input
@@ -322,7 +322,7 @@ export default function PurchaseOrderForm() {
                         </div>
                         <div className="overflow-y-auto p-2">
                             {searchingVariants ? (
-                                <div className="p-8 text-center text-gray-500">
+                                <div className="p-5 sm:p-8 text-center text-gray-500">
                                     <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2" />
                                     Searching...
                                 </div>
@@ -345,11 +345,11 @@ export default function PurchaseOrderForm() {
                                     ))}
                                 </div>
                             ) : variantSearch.length > 1 ? (
-                                <div className="p-8 text-center text-gray-500">
+                                <div className="p-5 sm:p-8 text-center text-gray-500">
                                     No products found.
                                 </div>
                             ) : (
-                                <div className="p-8 text-center text-gray-400 text-sm">
+                                <div className="p-5 sm:p-8 text-center text-gray-400 text-sm">
                                     Type to search products
                                 </div>
                             )}

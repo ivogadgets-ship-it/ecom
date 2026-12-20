@@ -3,6 +3,8 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* The admin UI is designed for a light theme only. */
+  color-scheme: light;
 }
 
 @theme inline {
@@ -12,17 +14,16 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
 
 input,
@@ -42,4 +43,33 @@ textarea::placeholder {
 select option {
   color: #111827;
   background-color: #ffffff;
+}
+
+/*
+ * iOS Safari zooms the page when focusing a field whose font-size is under 16px.
+ * Unlayered, so it wins over Tailwind's `text-sm` utilities on phones only.
+ */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Standalone PWA: no rubber-band bounce revealing a blank page behind the app. */
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* Comfortable touch targets for native checkboxes on touch devices. */
+@media (pointer: coarse) {
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+  }
 }

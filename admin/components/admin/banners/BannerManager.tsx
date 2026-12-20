@@ -297,7 +297,7 @@ export default function BannerManager({ initialSettings }: BannerManagerProps) {
                         </div>
                     </div>
                 </div>
-                <div className="grid gap-6 p-5 xl:grid-cols-[1.2fr,0.8fr]">
+                <div className="grid gap-4 sm:gap-6 p-5 xl:grid-cols-[1.2fr,0.8fr]">
                     <div className="space-y-5">
                         <label className="flex items-center gap-3 rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-700">
                             <input
@@ -359,7 +359,7 @@ export default function BannerManager({ initialSettings }: BannerManagerProps) {
                     </div>
                     <div className="overflow-hidden rounded-2xl border border-gray-200">
                         <div
-                            className="flex min-h-[124px] flex-col items-center justify-center gap-2 px-6 py-5 text-center"
+                            className="flex min-h-[124px] flex-col items-center justify-center gap-2 px-4 sm:px-6 py-5 text-center"
                             style={{
                                 backgroundColor: settings.announcement_background || '#561E26',
                                 color: settings.announcement_text_color || '#F9F7F0',
@@ -377,7 +377,7 @@ export default function BannerManager({ initialSettings }: BannerManagerProps) {
                 </div>
             </div>
 
-            <div className="grid gap-6 xl:grid-cols-[1.05fr,0.95fr]">
+            <div className="grid gap-4 sm:gap-6 xl:grid-cols-[1.05fr,0.95fr]">
                 <div className="space-y-6">
                     <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
                         <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
@@ -659,8 +659,8 @@ export default function BannerManager({ initialSettings }: BannerManagerProps) {
                         </div>
                         {selectedSlide ? (
                             <div className="p-5">
-                                <div className="overflow-hidden rounded-2xl border border-[#B99A64]/45 bg-gradient-to-r from-[#F9F7F0] via-[#F2E9E1] to-[#E8D7CC] p-6">
-                                    <div className="grid items-center gap-6 md:grid-cols-2">
+                                <div className="overflow-hidden rounded-2xl border border-[#B99A64]/45 bg-gradient-to-r from-[#F9F7F0] via-[#F2E9E1] to-[#E8D7CC] p-4 sm:p-6">
+                                    <div className="grid items-center gap-4 sm:gap-6 md:grid-cols-2">
                                         <div className="space-y-3 text-left">
                                             {selectedSlide.badgeText ? (
                                                 <div className="flex items-center gap-2">
@@ -749,7 +749,7 @@ export default function BannerManager({ initialSettings }: BannerManagerProps) {
                                         />
                                     ) : null}
                                 </div>
-                                <div className="flex flex-col justify-center gap-3 p-6">
+                                <div className="flex flex-col justify-center gap-3 p-4 sm:p-6">
                                     {settings.promise_kicker_text ? (
                                         <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#863D46]">
                                             {settings.promise_kicker_text}
@@ -798,7 +798,7 @@ export default function BannerManager({ initialSettings }: BannerManagerProps) {
                         <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                 </div>
-                <div className="grid gap-6 p-5 xl:grid-cols-[1.05fr,0.95fr]">
+                <div className="grid gap-4 sm:gap-6 p-5 xl:grid-cols-[1.05fr,0.95fr]">
                     <div className="space-y-5">
                         <Input
                             label="Homepage Section Title"

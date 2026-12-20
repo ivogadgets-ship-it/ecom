@@ -30,7 +30,7 @@ export default function DeleteProductButton({ id, title }: Props) {
         <button
             onClick={handleDelete}
             disabled={isPending}
-            className="text-red-600 hover:text-red-900 p-1 hover:bg-red-50 rounded disabled:opacity-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-red-600 hover:bg-red-50 hover:text-red-900 disabled:opacity-50 md:h-auto md:w-auto md:p-1"
             aria-label="Delete product"
         >
             <Trash2 className="w-5 h-5" />

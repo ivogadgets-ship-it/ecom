@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { ArrowUpDown, CalendarRange, ChevronDown, ChevronUp, Download, Filter, Plus, RefreshCw, Search, SlidersHorizontal } from 'lucide-react'
-import { batchUpdateOrders, getOrders, type OrderRecord } from '@/lib/actions/order-actions'
+import { batchUpdateOrders, getOrders, repairOrders, type OrderRecord } from '@/lib/actions/order-actions'
 import PaginationBar from '@/components/ui/PaginationBar'
 import { BulkActionsBar } from '@/components/admin/orders/BulkActionsBar'
 import { getAllowedFulfillmentStatuses, getFulfillmentDisplayLabel, getPaymentDisplayLabel } from '@/lib/orders/workflow'
@@ -171,6 +171,9 @@ export default function OrdersPage() {
     filters.customerType !== 'all'
     || Boolean(filters.paymentMethod || filters.dateFrom || filters.dateTo || filters.minAmount || filters.maxAmount)
   ), [filters])
+  // Below lg, secondary filters stay collapsed unless toggled open or already in use.
+  const showAdvanced = showAdvancedFilters || hasAdvancedFiltersApplied
+  const advancedFilterClass = showAdvanced ? 'block' : 'hidden lg:block'
 
   const fulfillmentOptions = useMemo(() => {
     if (filters.salesChannel === 'pos') {
@@ -222,45 +225,80 @@ export default function OrdersPage() {
     })
   }
 
+  const handleRepairHealth = () => {
+    setBatchNotice(null)
+
+    startBatchTransition(async () => {
+      const result = await repairOrders(selectedIds)
+
+      if (result.error && !result.updated) {
+        setBatchNotice({ tone: 'error', text: result.error })
+        return
+      }
+
+      const linkedNote =
+        result.linkedCustomers && result.linkedCustomers > 0
+          ? `, ${result.linkedCustomers} customer link${result.linkedCustomers === 1 ? '' : 's'} restored`
+          : ''
+
+      if (result.failures && result.failures.length > 0) {
+        setBatchNotice({
+          tone: 'info',
+          text: `${result.updated || 0} repaired${linkedNote}, ${result.failures.length} failed (${result.failures[0].error}).`,
+        })
+      } else {
+        setBatchNotice({
+          tone: 'success',
+          text:
+            (result.updated || 0) === 0
+              ? 'Selected orders are already in sync.'
+              : `${result.updated} order${result.updated === 1 ? '' : 's'} repaired${linkedNote}.`,
+        })
+      }
+
+      await loadOrders(page, filters)
+    })
+  }
+
   return (
-    <div className="mx-auto max-w-7xl space-y-5 pb-12">
-      <div className="flex flex-col gap-4 rounded-[28px] border border-gray-200 bg-white p-5 shadow-sm sm:p-6 lg:flex-row lg:items-start lg:justify-between">
+    <div className="mx-auto max-w-7xl space-y-4 pb-4 sm:space-y-5 lg:pb-12">
+      <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:gap-4 sm:rounded-[28px] sm:p-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gray-400">Commerce Control</p>
+          <p className="hidden text-xs font-semibold uppercase tracking-[0.28em] text-gray-400 sm:block">Commerce Control</p>
           <div>
-            <h1 className="text-2xl font-black text-gray-900 sm:text-3xl">Orders Command Center</h1>
-            <p className="mt-2 max-w-3xl text-sm text-gray-500">
+            <h1 className="text-xl font-black text-gray-900 sm:text-3xl"><span className="sm:hidden">Orders</span><span className="hidden sm:inline">Orders Command Center</span></h1>
+            <p className="mt-2 hidden max-w-3xl text-sm text-gray-500 sm:block">
               One production queue for POS and online orders. Search, filter, and update live records without fighting the layout.
             </p>
           </div>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3 lg:w-auto">
+        <div className="grid grid-cols-3 gap-2 lg:w-auto">
           <a
             href={buildExportUrl(filters)}
-            className="inline-flex w-full items-center justify-center rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-gray-200 bg-white px-2 py-2.5 text-sm sm:px-4 font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
           >
-            <Download className="mr-2 h-4 w-4" />
-            Export CSV
+            <Download className="mr-1.5 h-4 w-4 sm:mr-2" />
+            Export<span className="hidden sm:inline">&nbsp;CSV</span>
           </a>
           <button
             type="button"
             onClick={() => startTransition(() => loadOrders(page, filters))}
-            className="inline-flex w-full items-center justify-center rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-gray-200 bg-white px-2 py-2.5 text-sm sm:px-4 font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
           >
-            <RefreshCw className="mr-2 h-4 w-4" />
+            <RefreshCw className="mr-1.5 h-4 w-4 sm:mr-2" />
             Refresh
           </button>
           <Link
             href="/admin/orders/new"
-            className="inline-flex w-full items-center justify-center rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-black"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-gray-900 px-2 py-2.5 text-sm sm:px-4 font-medium text-white shadow-sm transition hover:bg-black"
           >
-            <Plus className="mr-2 h-4 w-4" />
-            Create Order
+            <Plus className="mr-1.5 h-4 w-4 sm:mr-2" />
+            <span className="sm:hidden">New</span><span className="hidden sm:inline">Create Order</span>
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
+      <div className="-mx-3 flex snap-x gap-2 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-3 sm:overflow-visible sm:px-0 xl:grid-cols-5 [&::-webkit-scrollbar]:hidden">
         {[
           { label: 'Matched Orders', value: count, helper: 'Across current filters' },
           { label: 'Page Revenue', value: formatCurrency(matchedSummary.totalAmount), helper: 'Visible rows only' },
@@ -268,10 +306,10 @@ export default function OrdersPage() {
           { label: 'Need Attention', value: matchedSummary.attention, helper: 'Pending, unpaid, failed, returned' },
           { label: 'Data Issues', value: matchedSummary.schemaIssues, helper: 'Visible rows needing review' },
         ].map((card) => (
-          <div key={card.label} className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gray-400 sm:text-xs">{card.label}</p>
-            <p className="mt-3 text-2xl font-black text-gray-900 sm:text-3xl">{card.value}</p>
-            <p className="mt-1 text-sm text-gray-500">{card.helper}</p>
+          <div key={card.label} className="min-w-[42%] shrink-0 snap-start rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm sm:min-w-0 sm:p-5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-400 sm:text-xs sm:tracking-[0.22em]">{card.label}</p>
+            <p className="mt-2 text-xl font-black text-gray-900 sm:mt-3 sm:text-3xl">{card.value}</p>
+            <p className="mt-1 hidden text-sm text-gray-500 sm:block">{card.helper}</p>
           </div>
         ))}
       </div>
@@ -282,13 +320,13 @@ export default function OrdersPage() {
         </div>
       )}
 
-      <div className="rounded-[28px] border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:rounded-[28px] sm:p-5">
         <div className="mb-4 flex flex-col gap-3 border-b border-gray-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-2">
             <Filter className="mt-0.5 h-4 w-4 text-gray-400" />
             <div>
               <span className="text-sm font-semibold text-gray-900">Order filters</span>
-              <p className="mt-1 text-sm text-gray-500">Keep the common filters visible and tuck the rest away on smaller screens.</p>
+              <p className="mt-1 hidden text-sm text-gray-500 sm:block">Keep the common filters visible and tuck the rest away on smaller screens.</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -302,7 +340,7 @@ export default function OrdersPage() {
               onClick={() => setShowAdvancedFilters((current) => !current)}
               className="inline-flex items-center rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 lg:hidden"
             >
-              {showAdvancedFilters || hasAdvancedFiltersApplied ? <ChevronUp className="mr-2 h-4 w-4" /> : <ChevronDown className="mr-2 h-4 w-4" />}
+              {showAdvanced ? <ChevronUp className="mr-2 h-4 w-4" /> : <ChevronDown className="mr-2 h-4 w-4" />}
               Advanced filters
             </button>
             <button
@@ -318,8 +356,8 @@ export default function OrdersPage() {
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2.2fr)_repeat(3,minmax(0,1fr))]">
-          <label className="block">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[minmax(0,2.2fr)_repeat(3,minmax(0,1fr))]">
+          <label className="col-span-2 block lg:col-span-1">
             <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Search</span>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -374,7 +412,7 @@ export default function OrdersPage() {
             </select>
           </label>
 
-          <label className="block">
+          <label className={`${advancedFilterClass} min-w-0`}>
             <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Payment Method</span>
             <input
               type="text"
@@ -385,7 +423,7 @@ export default function OrdersPage() {
             />
           </label>
 
-          <label className="block">
+          <label className={`${advancedFilterClass} min-w-0`}>
             <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">From</span>
             <input
               type="date"
@@ -395,7 +433,7 @@ export default function OrdersPage() {
             />
           </label>
 
-          <label className="block">
+          <label className={`${advancedFilterClass} min-w-0`}>
             <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">To</span>
             <input
               type="date"
@@ -405,7 +443,7 @@ export default function OrdersPage() {
             />
           </label>
 
-          <label className="block">
+          <label className={`${advancedFilterClass} min-w-0`}>
             <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Min Amount</span>
             <input
               type="number"
@@ -417,7 +455,7 @@ export default function OrdersPage() {
             />
           </label>
 
-          <label className="block">
+          <label className={`${advancedFilterClass} min-w-0`}>
             <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Max Amount</span>
             <input
               type="number"
@@ -430,7 +468,7 @@ export default function OrdersPage() {
           </label>
         </div>
 
-        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className={`${showAdvanced ? 'flex' : 'hidden lg:flex'} mt-4 flex-col gap-3 rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between`}>
           <div className="flex items-center gap-2 text-sm text-gray-500">
             <SlidersHorizontal className="h-4 w-4 shrink-0" />
             Live orders are shown with channel, payment, and fulfillment values normalized into one admin view.
@@ -472,7 +510,7 @@ export default function OrdersPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-[28px] border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm sm:rounded-[28px]">
         <div className="border-b border-gray-100 px-4 py-4 sm:px-5">
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <div>
@@ -742,6 +780,7 @@ export default function OrdersPage() {
         onClearNotice={() => setBatchNotice(null)}
         onApplyFulfillment={(status) => handleBatchApply('fulfillment', status)}
         onApplyPayment={(status) => handleBatchApply('payment', status)}
+        onRepairHealth={handleRepairHealth}
         onClearSelection={() => {
           setSelectedIds([])
           setBatchNotice(null)

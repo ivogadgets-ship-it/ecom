@@ -104,10 +104,10 @@ export default function RolePermissionModal({ role, onClose, onSuccess }: RolePe
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl w-full max-w-2xl shadow-2xl flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm">
+            <div className="bg-white w-full max-w-2xl shadow-2xl flex flex-col rounded-t-2xl sm:rounded-2xl max-h-[92dvh] sm:max-h-[90vh] pb-[env(safe-area-inset-bottom)]">
                 {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-gray-100">
+                <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gray-100">
                     <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                         <Shield className="w-6 h-6 text-gray-900" />
                         {role ? `Manage Permissions: ${role.name}` : 'Create New Role'}
@@ -118,9 +118,9 @@ export default function RolePermissionModal({ role, onClose, onSuccess }: RolePe
                 </div>
 
                 {/* Body */}
-                <div className="p-6 overflow-y-auto flex-1">
+                <div className="p-4 sm:p-6 overflow-y-auto flex-1">
                     {loading ? (
-                        <div className="flex justify-center p-8"><Loader2 className="w-8 h-8 animate-spin text-gray-300" /></div>
+                        <div className="flex justify-center p-5 sm:p-8"><Loader2 className="w-8 h-8 animate-spin text-gray-300" /></div>
                     ) : (
                         <form id="role-form" onSubmit={handleSubmit} className="space-y-6">
                             {!role && (
@@ -171,7 +171,7 @@ export default function RolePermissionModal({ role, onClose, onSuccess }: RolePe
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-100 flex justify-end gap-3 bg-gray-50 rounded-b-2xl">
+                <div className="p-4 sm:p-6 border-t border-gray-100 flex justify-end gap-3 bg-gray-50 rounded-b-2xl">
                     <button onClick={onClose} type="button" className="px-5 py-2 text-gray-600 hover:bg-gray-200 rounded-lg text-sm font-medium">
                         Cancel
                     </button>

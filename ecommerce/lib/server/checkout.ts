@@ -463,6 +463,7 @@ export async function createPendingOrder(data: CheckoutData, items: CartItemInpu
       guest_name: fullName,
       guest_phone: normalizePhone(data.guestPhone),
       financial_status: 'pending',
+      payment_status: 'pending',
       fulfillment_status: 'pending',
       status: 'pending',
       subtotal,
@@ -472,8 +473,10 @@ export async function createPendingOrder(data: CheckoutData, items: CartItemInpu
       notes: data.couponCode ? `Used Coupon: ${data.couponCode}` : null,
       tax_total: taxTotal,
       grand_total: grandTotal,
+      total_amount: grandTotal,
       shipping_charge: shippingCharge,
       sales_channel: 'online',
+      order_type: 'online',
       payment_method: isCod ? 'COD' : hasRazorpayCredentials() ? 'Razorpay' : 'Manual',
       cod_advance_amount: codAdvance,
       cod_balance_amount: codBalance,
@@ -580,7 +583,11 @@ export async function createRetryPaymentSession(orderId: string) {
 
   const { error: updateError } = await supabaseAdmin
     .from('orders')
-    .update(isCodOrder(order) ? { financial_status: 'pending' } : { financial_status: 'pending', payment_method: 'Razorpay' })
+    .update(
+      isCodOrder(order)
+        ? { financial_status: 'pending', payment_status: 'pending' }
+        : { financial_status: 'pending', payment_status: 'pending', payment_method: 'Razorpay' }
+    )
     .eq('id', orderId)
     .not('financial_status', 'in', '(paid,partially_paid)');
 
@@ -893,7 +900,7 @@ export async function finalizePaidOrder({
   const completionResult = await completeOrderPayment(orderId);
   const { error: orderStatusError } = await supabaseAdmin
     .from('orders')
-    .update({ status: 'processing' })
+    .update({ status: 'processing', fulfillment_status: 'processing' })
     .eq('id', orderId)
     .neq('status', 'processing');
 
@@ -973,7 +980,7 @@ export async function markOrderPaymentFailed({
 
   const { error: updateError } = await supabaseAdmin
     .from('orders')
-    .update({ financial_status: 'failed' })
+    .update({ financial_status: 'failed', payment_status: 'failed' })
     .eq('id', orderId)
     .not('financial_status', 'in', '(paid,partially_paid)');
 

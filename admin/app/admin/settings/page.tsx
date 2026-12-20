@@ -120,7 +120,7 @@ export default function SettingsPage() {
 
     return (
         <div className="mx-auto max-w-6xl pb-10">
-            <div className="mb-8 flex items-center">
+            <div className="mb-5 sm:mb-8 flex items-center">
                 <div className="mr-4 rounded-lg bg-gray-900 p-2">
                     <Store className="h-6 w-6 text-white" />
                 </div>
@@ -134,7 +134,7 @@ export default function SettingsPage() {
                 <div className="space-y-6 p-6 md:p-8">
                     <div>
                         <h3 className="mb-4 text-lg font-medium leading-6 text-gray-900">General Information</h3>
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
                             <Input label="Store Name" name="store_name" value={settings.store_name} onChange={handleInputChange} placeholder="e.g. gadget.ivo" />
                             <Input label="Support Email" name="store_email" value={settings.store_email} onChange={handleInputChange} placeholder="support@example.com" />
                             <Input label="Support Phone" name="store_phone" value={settings.store_phone} onChange={handleInputChange} placeholder="+91 98765 43210" />
@@ -149,7 +149,7 @@ export default function SettingsPage() {
 
                     <div>
                         <h3 className="mb-4 text-lg font-medium leading-6 text-gray-900">Tax & Legal</h3>
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
                             <Input label="GSTIN / Tax ID" name="gstin" value={settings.gstin} onChange={handleInputChange} placeholder="22AAAAA0000A1Z5" />
                             <Input label="Default Tax Rate (%)" name="tax_rate" type="number" value={settings.tax_rate} onChange={handleInputChange} />
                         </div>
@@ -167,7 +167,7 @@ export default function SettingsPage() {
                                 <p className="text-sm text-gray-500">These values are used by the ecommerce checkout to calculate delivery charges.</p>
                             </div>
                         </div>
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
                             <Input
                                 label="Free Delivery Threshold"
                                 name="free_shipping_threshold"
@@ -201,7 +201,7 @@ export default function SettingsPage() {
                         onChange={(invoiceTemplate) => setSettings((prev) => ({ ...prev, invoice_template: invoiceTemplate }))}
                     />
                 </div>
-                <div className="flex justify-end bg-gray-50 px-6 py-4">
+                <div className="flex justify-end bg-gray-50 px-4 sm:px-6 py-4">
                     <button
                         onClick={handleSubmit}
                         disabled={saving}

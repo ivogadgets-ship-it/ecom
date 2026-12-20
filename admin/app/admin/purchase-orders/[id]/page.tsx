@@ -56,8 +56,8 @@ export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ 
         }
     }
 
-    if (loading) return <div className="p-8 text-center">Loading details...</div>
-    if (!order) return <div className="p-8 text-center">Order not found</div>
+    if (loading) return <div className="p-5 sm:p-8 text-center">Loading details...</div>
+    if (!order) return <div className="p-5 sm:p-8 text-center">Order not found</div>
 
     const getStatusBadge = (status: string) => {
         switch (status) {
@@ -73,7 +73,7 @@ export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ 
     return (
         <div className="max-w-4xl mx-auto pb-10">
             {/* Header */}
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center justify-between mb-5 sm:mb-8">
                 <div className="flex items-center space-x-4">
                     <button onClick={() => router.back()} className="p-2 -ml-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors">
                         <ArrowLeft className="w-5 h-5" />
@@ -109,41 +109,41 @@ export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ 
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8">
                 {/* Main Content */}
                 <div className="md:col-span-2 space-y-6">
                     {/* Items Table */}
-                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                        <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
+                        <div className="px-4 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                             <h3 className="text-base font-semibold text-gray-900">Order Items</h3>
                         </div>
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Qty</th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Cost</th>
-                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                    <th className="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+                                    <th className="px-4 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Qty</th>
+                                    <th className="px-4 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Cost</th>
+                                    <th className="px-4 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
                                 {order.purchase_order_items?.map((item: any) => (
                                     <tr key={item.id}>
-                                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                                        <td className="px-4 sm:px-6 py-4 text-sm font-medium text-gray-900">
                                             <div>{item.product_variants?.products?.title}</div>
                                             <div className="text-xs text-gray-500">{item.product_variants?.title !== 'Default Variant' && item.product_variants?.title}</div>
                                             <div className="text-xs text-gray-400">SKU: {item.product_variants?.sku}</div>
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-900 text-right">
+                                        <td className="px-4 sm:px-6 py-4 text-sm text-gray-900 text-right">
                                             {item.quantity}
                                             {order.status === 'received' && (
                                                 <span className="block text-xs text-green-600">Received</span>
                                             )}
                                         </td>
-                                        <td className="px-6 py-4 text-sm text-gray-500 text-right">
+                                        <td className="px-4 sm:px-6 py-4 text-sm text-gray-500 text-right">
                                             ₹{parseFloat(item.unit_cost).toFixed(2)}
                                         </td>
-                                        <td className="px-6 py-4 text-sm font-medium text-gray-900 text-right">
+                                        <td className="px-4 sm:px-6 py-4 text-sm font-medium text-gray-900 text-right">
                                             ₹{parseFloat(item.total_cost).toFixed(2)}
                                         </td>
                                     </tr>
@@ -151,8 +151,8 @@ export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ 
                             </tbody>
                             <tfoot className="bg-gray-50">
                                 <tr>
-                                    <td colSpan={3} className="px-6 py-4 text-sm font-bold text-gray-900 text-right">Total Amount</td>
-                                    <td className="px-6 py-4 text-sm font-bold text-gray-900 text-right">
+                                    <td colSpan={3} className="px-4 sm:px-6 py-4 text-sm font-bold text-gray-900 text-right">Total Amount</td>
+                                    <td className="px-4 sm:px-6 py-4 text-sm font-bold text-gray-900 text-right">
                                         ₹{parseFloat(order.total_amount).toLocaleString()}
                                     </td>
                                 </tr>
@@ -163,7 +163,7 @@ export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ 
 
                 {/* Sidebar Info */}
                 <div className="space-y-6">
-                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
+                    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 sm:p-6 space-y-4">
                         <div className="flex justify-between items-center">
                             <h3 className="font-semibold text-gray-900">Status</h3>
                             {getStatusBadge(order.status)}

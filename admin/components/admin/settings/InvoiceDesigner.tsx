@@ -21,14 +21,14 @@ export default function InvoiceDesigner({ value, onChange }: InvoiceDesignerProp
 
     return (
         <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div className="border-b border-gray-200 px-6 py-5">
+            <div className="border-b border-gray-200 px-4 sm:px-6 py-5">
                 <h3 className="text-lg font-medium text-gray-900">Invoice Designer</h3>
                 <p className="mt-1 text-sm text-gray-500">Control how printed and PDF invoices look in the admin panel.</p>
             </div>
 
-            <div className="grid gap-8 p-6 md:p-8 xl:grid-cols-[1.05fr_0.95fr]">
+            <div className="grid gap-5 sm:gap-8 p-6 md:p-8 xl:grid-cols-[1.05fr_0.95fr]">
                 <div className="space-y-6">
-                    <div className="grid gap-6 md:grid-cols-2">
+                    <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
                         <div>
                             <label className="mb-1.5 block text-sm font-medium text-gray-700">Layout</label>
                             <select
@@ -52,7 +52,7 @@ export default function InvoiceDesigner({ value, onChange }: InvoiceDesignerProp
                         </div>
                     </div>
 
-                    <div className="grid gap-6 md:grid-cols-2">
+                    <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
                         <div>
                             <label className="mb-1.5 block text-sm font-medium text-gray-700">Accent Color</label>
                             <div className="flex items-center gap-3 rounded-lg border-[1.5px] border-gray-300 bg-white px-3 py-2.5">
@@ -100,7 +100,7 @@ export default function InvoiceDesigner({ value, onChange }: InvoiceDesignerProp
                         />
                     </div>
 
-                    <div className="grid gap-6 md:grid-cols-2">
+                    <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
                         <div>
                             <label className="mb-1.5 block text-sm font-medium text-gray-700">Terms Title</label>
                             <input
@@ -171,9 +171,9 @@ export default function InvoiceDesigner({ value, onChange }: InvoiceDesignerProp
                         </div>
                     </div>
 
-                    <div className={`overflow-hidden rounded-[28px] border border-gray-200 bg-white shadow-sm ${value.layout === 'minimal' ? 'p-6' : ''}`}>
+                    <div className={`overflow-hidden rounded-2xl sm:rounded-[28px] border border-gray-200 bg-white shadow-sm ${value.layout === 'minimal' ? 'p-6' : ''}`}>
                         <div
-                            className={`p-6 text-white ${value.layout === 'classic' ? 'border-b border-gray-200' : ''}`}
+                            className={`p-4 sm:p-6 text-white ${value.layout === 'classic' ? 'border-b border-gray-200' : ''}`}
                             style={value.layout === 'minimal' ? undefined : sampleAccent}
                         >
                             <p className={`text-xs uppercase tracking-[0.3em] ${value.layout === 'minimal' ? 'text-gray-500' : 'text-white/70'}`}>
@@ -194,7 +194,7 @@ export default function InvoiceDesigner({ value, onChange }: InvoiceDesignerProp
                             </div>
                         </div>
 
-                        <div className="grid gap-4 p-6 md:grid-cols-2">
+                        <div className="grid gap-4 p-4 sm:p-6 md:grid-cols-2">
                             <div className="rounded-2xl border border-gray-200 p-4" style={sampleSurface}>
                                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">Bill To</p>
                                 <p className="mt-2 text-lg font-bold text-gray-900">Ananya Joseph</p>
@@ -221,7 +221,7 @@ export default function InvoiceDesigner({ value, onChange }: InvoiceDesignerProp
                             </div>
                         </div>
 
-                        <div className="px-6 pb-6">
+                        <div className="px-4 sm:px-6 pb-6">
                             <div className="overflow-hidden rounded-2xl border border-gray-200">
                                 <div className="grid grid-cols-[1.5fr_0.8fr_0.4fr_0.8fr] gap-3 border-b border-gray-200 px-4 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-gray-500" style={sampleSurface}>
                                     <span>Item</span>
