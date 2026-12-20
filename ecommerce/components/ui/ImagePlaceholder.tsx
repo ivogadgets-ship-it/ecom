@@ -3,7 +3,7 @@ import type { SVGProps } from 'react';
 export const PLACEHOLDER_IMAGE = '/images/landscape-placeholder.svg';
 
 // Flip to false once real product, category, and banner photos are ready.
-export const USE_PLACEHOLDER_IMAGES = true;
+export const USE_PLACEHOLDER_IMAGES = false;
 
 export function resolveDisplayImage(src?: string | null): string {
   if (USE_PLACEHOLDER_IMAGES || !src) return PLACEHOLDER_IMAGE;
