@@ -261,19 +261,19 @@ export function resolveCategoryShowcaseCards(
   });
 
   if (showcase.mode === 'categories_only') {
-    return categoryCards.slice(0, 4);
+    return categoryCards;
   }
 
   if (showcase.mode === 'custom_cards') {
     const validCustom = showcase.customCards.filter((card) => card.name && card.href);
-    return (validCustom.length > 0 ? validCustom : DEFAULT_HOME_BANNER_SETTINGS.categoryShowcase.customCards).slice(0, 4);
+    return validCustom.length > 0 ? validCustom : DEFAULT_HOME_BANNER_SETTINGS.categoryShowcase.customCards;
   }
 
   if (showcase.promoCard.name && showcase.promoCard.href) {
-    return [...categoryCards.slice(0, 3), showcase.promoCard].slice(0, 4);
+    return [...categoryCards, showcase.promoCard];
   }
 
-  return categoryCards.slice(0, 4);
+  return categoryCards;
 }
 
 function normalizeText(value: string | null | undefined, fallback = '') {
