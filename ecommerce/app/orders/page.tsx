@@ -15,6 +15,7 @@ type OrderItem = {
   unit_price: number;
   total_price: number;
   variant_title?: string | null;
+  product_slug?: string | null;
 };
 type Order = {
   id: string;
@@ -454,12 +455,22 @@ function OrdersPageContent() {
 
                 <div className="space-y-3">
                   {order.order_items?.map((item: OrderItem, idx: number) => (
-                    <div key={idx} className="flex justify-between items-center gap-4 text-xs sm:text-sm font-sans">
+                    <div key={idx} className="flex flex-wrap justify-between items-center gap-3 text-xs sm:text-sm font-sans">
                       <span className="text-ink-soft">
                         {item.quantity}x {item.title}
                         {item.variant_title && item.variant_title !== 'Default Variant' ? ` • ${item.variant_title}` : ''}
                       </span>
-                      <span className="font-semibold text-ink tabular-nums">₹{item.unit_price?.toLocaleString('en-IN')}</span>
+                      <div className="flex items-center gap-3">
+                        {(order.financial_status === 'paid' || order.financial_status === 'partially_paid') && item.product_slug && (
+                          <Link
+                            href={`/product/${item.product_slug}#reviews`}
+                            className="rounded-full border border-accent/40 bg-surface-2 px-3 py-1 text-[11px] font-semibold text-accent hover:bg-accent hover:text-white transition-colors"
+                          >
+                            Write a Review
+                          </Link>
+                        )}
+                        <span className="font-semibold text-ink tabular-nums">₹{item.unit_price?.toLocaleString('en-IN')}</span>
+                      </div>
                     </div>
                   ))}
                 </div>

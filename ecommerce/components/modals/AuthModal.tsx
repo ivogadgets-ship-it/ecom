@@ -13,6 +13,7 @@ export function AuthModal() {
   const { authModalOpen, setAuthModalOpen, setUser, setSession, user } = useUserStore();
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
+  const [otpLength, setOtpLength] = useState(6);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [step, setStep] = useState<'email' | 'otp' | 'profile'>('email');
@@ -74,11 +75,25 @@ export function AuthModal() {
     setError(null);
     
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.trim().toLowerCase(),
+      const response = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
-      
-      if (error) throw error;
+      const result = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        otpLength?: number;
+      };
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to send login code.');
+      }
+
+      if (typeof result.otpLength === 'number' && result.otpLength >= 4) {
+        setOtpLength(result.otpLength);
+      }
+
+      setOtp('');
       setStep('otp');
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : 'Failed to send login code.';
@@ -159,7 +174,7 @@ export function AuthModal() {
           {step === 'email'
             ? 'Enter your email to sign in or create an account.'
             : step === 'otp'
-              ? `Enter the 6-digit code sent to ${email}`
+              ? `Enter the ${otpLength}-digit code sent to ${email}`
               : 'Finish your account setup with your full name and phone number.'}
         </p>
 
@@ -198,16 +213,18 @@ export function AuthModal() {
               <input
                 type="text"
                 value={otp}
-                onChange={(e) => setOtp(e.target.value)}
-                placeholder="000000"
-                maxLength={6}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                placeholder={'0'.repeat(otpLength)}
+                maxLength={otpLength}
+                inputMode="numeric"
+                autoComplete="one-time-code"
                 required
                 className="w-full bg-card border border-line/60 rounded-xl px-4 py-3 outline-none focus:border-accent transition-colors text-2xl font-sans tracking-[0.35em] text-center text-ink placeholder:text-ink-muted"
               />
             </div>
             <button
               type="submit"
-              disabled={loading || otp.length < 6}
+              disabled={loading || otp.length < otpLength}
               className="w-full rounded-full bg-accent hover:bg-accent-strong text-surface py-3.5 text-xs font-sans font-semibold tracking-[0.16em] uppercase transition-all duration-300 shadow-sm disabled:opacity-50"
             >
               {loading ? 'Verifying...' : 'Sign In'}

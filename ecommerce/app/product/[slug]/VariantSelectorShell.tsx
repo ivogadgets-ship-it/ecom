@@ -8,6 +8,7 @@ import { Product } from "@/lib/api/home";
 import { ProductActions } from "@/components/product/ProductActions";
 import { NoticeBanner } from "@/components/ui/NoticeBanner";
 import { resolveDisplayImage } from "@/components/ui/ImagePlaceholder";
+import { ProductReviews } from "@/components/product/ProductReviews";
 
 type OptionSchema = { name: string; values: string[] };
 type OptionValueState = {
@@ -117,6 +118,10 @@ export default function VariantSelectorShell({
   useEffect(() => {
     setActiveImageIndex(0);
     setShareState(null);
+    if (window.location.hash === '#reviews') {
+      setActiveTab('reviews');
+      return;
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [product.id]);
 
@@ -452,11 +457,7 @@ export default function VariantSelectorShell({
             </p>
           )}
           {activeTab === "reviews" && (
-            <p className="text-ink-soft leading-relaxed text-xs sm:text-sm font-sans">
-              {product.rating
-                ? `Rated ${product.rating} out of 5 across ${product.review_count || 1} verified customer reviews.`
-                : "Verified customer reviews will appear here after purchase."}
-            </p>
+            <ProductReviews productId={product.id} productName={product.name} />
           )}
         </div>
       </div>

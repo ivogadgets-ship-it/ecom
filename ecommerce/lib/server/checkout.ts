@@ -906,13 +906,19 @@ export async function finalizePaidOrder({
   }
 
   try {
-    await sendOrderInvoiceEmail(orderId);
+    const invoiceResult = await sendOrderInvoiceEmail(orderId);
+    if (!invoiceResult.sent) {
+      console.warn('Order invoice email was not sent', { orderId, reason: invoiceResult.reason });
+    }
   } catch (emailError) {
     console.error('Order invoice email failed', emailError);
   }
 
   try {
-    await sendStoreOwnerNotificationEmail(orderId);
+    const ownerResult = await sendStoreOwnerNotificationEmail(orderId);
+    if (!ownerResult.sent) {
+      console.warn('Store owner notification email was not sent', { orderId, reason: ownerResult.reason });
+    }
   } catch (emailError) {
     console.error('Store owner notification email failed', emailError);
   }

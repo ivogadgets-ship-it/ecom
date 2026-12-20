@@ -21,6 +21,7 @@ function AuthPageFallback() {
 function AuthPageContent() {
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
+  const [otpLength, setOtpLength] = useState(6);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [step, setStep] = useState<'email' | 'otp' | 'profile'>('email');
@@ -93,11 +94,25 @@ function AuthPageContent() {
     setError(null);
     
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.trim().toLowerCase(),
+      const response = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
-      
-      if (error) throw error;
+      const result = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        otpLength?: number;
+      };
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to send login code.');
+      }
+
+      if (typeof result.otpLength === 'number' && result.otpLength >= 4) {
+        setOtpLength(result.otpLength);
+      }
+
+      setOtp('');
       setStep('otp');
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : 'Failed to send login code.';
@@ -170,7 +185,7 @@ function AuthPageContent() {
           {step === 'email'
             ? 'Enter your email address to receive a secure passwordless sign-in code.'
             : step === 'otp'
-              ? `Enter the 6-digit verification code sent to ${email}`
+              ? `Enter the ${otpLength}-digit verification code sent to ${email}`
               : 'Complete your profile details to easily manage your orders and shipping addresses.'}
         </p>
 
@@ -209,16 +224,18 @@ function AuthPageContent() {
               <input
                 type="text"
                 value={otp}
-                onChange={(e) => setOtp(e.target.value)}
-                placeholder="000000"
-                maxLength={6}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                placeholder={'0'.repeat(otpLength)}
+                maxLength={otpLength}
+                inputMode="numeric"
+                autoComplete="one-time-code"
                 required
                 className="w-full rounded-xl bg-card border border-line/55 px-4 py-3 outline-none focus:border-accent transition-colors text-2xl tracking-[0.3em] text-center font-sans font-semibold text-ink"
               />
             </div>
             <button
               type="submit"
-              disabled={loading || otp.length < 6}
+              disabled={loading || otp.length < otpLength}
               className="w-full rounded-full bg-accent hover:bg-accent-strong text-surface py-3.5 px-6 font-sans text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] transition-colors disabled:opacity-50 shadow-sm"
             >
               {loading ? 'Verifying...' : 'Sign In'}
