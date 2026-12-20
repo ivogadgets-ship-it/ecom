@@ -88,33 +88,33 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
         );
       })}
 
-      {/* Gradient scrim for readable text over any photo */}
+      {/* Soft light gradient scrim for high contrast with navy & terracotta text */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/40 to-black/15 sm:bg-gradient-to-r sm:from-black/75 sm:via-black/40 sm:to-transparent"
+        className="absolute inset-0 bg-gradient-to-t from-[#faf8f5]/90 via-[#faf8f5]/55 to-transparent sm:bg-gradient-to-r sm:from-[#faf8f5]/90 sm:via-[#faf8f5]/50 sm:to-transparent"
       />
 
       {/* Overlaid Hero Copy */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         <div className="flex flex-col items-start text-left max-w-xl space-y-4 sm:space-y-5">
           {activeSlide.badgeText ? (
-            <span className="inline-flex items-center rounded-full bg-white/15 backdrop-blur-sm border border-white/25 px-3.5 py-1 text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-white">
+            <span className="inline-flex items-center rounded-full bg-[#102B50]/10 backdrop-blur-sm border border-[#102B50]/20 px-3.5 py-1 text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-[#102B50]">
               {activeSlide.badgeText}
             </span>
           ) : null}
 
-          <h1 className="font-heading text-3xl sm:text-5xl lg:text-[56px] font-bold leading-[1.08] tracking-tight text-white drop-shadow-sm">
+          <h1 className="font-heading text-3xl sm:text-5xl lg:text-[56px] font-bold leading-[1.08] tracking-tight text-[#102B50]">
             {activeSlide.title}
             {activeSlide.highlightText ? (
               <>
                 <br />
-                <span className="text-[#f2b749]">{activeSlide.highlightText}</span>
+                <span className="text-[#A65F43]">{activeSlide.highlightText}</span>
               </>
             ) : null}
           </h1>
 
           {activeSlide.description ? (
-            <p className="font-sans text-xs sm:text-sm md:text-base text-white/85 leading-relaxed max-w-md drop-shadow-sm">
+            <p className="font-sans text-xs sm:text-sm md:text-base text-[#102B50]/85 leading-relaxed max-w-md">
               {activeSlide.description}
             </p>
           ) : null}
@@ -125,7 +125,7 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
               {activeSlide.ctaLabel && activeSlide.ctaHref ? (
                 <Link
                   href={activeSlide.ctaHref}
-                  className="inline-flex items-center gap-2 rounded-full bg-accent hover:bg-accent-strong text-white px-7 py-3 text-xs sm:text-sm font-sans font-semibold transition-all shadow-md hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#102B50] hover:bg-[#0b1f3a] text-white px-7 py-3 text-xs sm:text-sm font-sans font-semibold transition-all shadow-md hover:-translate-y-0.5"
                 >
                   <span>{activeSlide.ctaLabel}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -134,7 +134,7 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
               {activeSlide.secondaryCtaLabel && activeSlide.secondaryCtaHref ? (
                 <Link
                   href={activeSlide.secondaryCtaHref}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white px-6 py-3 text-xs sm:text-sm font-sans font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#102B50]/30 bg-white/75 hover:bg-white backdrop-blur-sm text-[#102B50] px-6 py-3 text-xs sm:text-sm font-sans font-semibold transition-colors"
                 >
                   <span>{activeSlide.secondaryCtaLabel}</span>
                 </Link>

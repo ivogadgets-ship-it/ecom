@@ -22,7 +22,7 @@ export function MarqueeStrip() {
           <span className="hidden md:inline text-white/35">|</span>
           <span className="hidden md:inline-flex items-center gap-1.5">
             <RotateCcw className="w-3.5 h-3.5 text-[#f2b749] shrink-0" />
-            <span>Easy Returns</span>
+            <span>Trusted Gadgets</span>
           </span>
         </div>
 
