@@ -88,33 +88,33 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
         );
       })}
 
-      {/* Soft light gradient scrim for high contrast with navy & terracotta text */}
+      {/* Deep navy dark gradient backdrop matching banner colors */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#faf8f5]/90 via-[#faf8f5]/55 to-transparent sm:bg-gradient-to-r sm:from-[#faf8f5]/90 sm:via-[#faf8f5]/50 sm:to-transparent"
+        className="absolute inset-0 bg-gradient-to-t from-[#09192f]/85 via-[#102B50]/55 to-transparent sm:bg-gradient-to-r sm:from-[#09192f]/85 sm:via-[#102B50]/50 sm:to-transparent"
       />
 
       {/* Overlaid Hero Copy */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         <div className="flex flex-col items-start text-left max-w-xl space-y-4 sm:space-y-5">
           {activeSlide.badgeText ? (
-            <span className="inline-flex items-center rounded-full bg-[#102B50]/10 backdrop-blur-sm border border-[#102B50]/20 px-3.5 py-1 text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-[#102B50]">
+            <span className="inline-flex items-center rounded-full bg-[#A65F43]/85 backdrop-blur-sm border border-[#d88c6c]/40 px-3.5 py-1 text-[10px] sm:text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-white">
               {activeSlide.badgeText}
             </span>
           ) : null}
 
-          <h1 className="font-heading text-3xl sm:text-5xl lg:text-[56px] font-bold leading-[1.08] tracking-tight text-[#102B50]">
+          <h1 className="font-heading text-3xl sm:text-5xl lg:text-[56px] font-bold leading-[1.08] tracking-tight text-white drop-shadow-sm">
             {activeSlide.title}
             {activeSlide.highlightText ? (
               <>
                 <br />
-                <span className="text-[#A65F43]">{activeSlide.highlightText}</span>
+                <span className="text-[#e09373]">{activeSlide.highlightText}</span>
               </>
             ) : null}
           </h1>
 
           {activeSlide.description ? (
-            <p className="font-sans text-xs sm:text-sm md:text-base text-[#102B50]/85 leading-relaxed max-w-md">
+            <p className="font-sans text-xs sm:text-sm md:text-base text-white/85 leading-relaxed max-w-md drop-shadow-sm">
               {activeSlide.description}
             </p>
           ) : null}
@@ -125,7 +125,7 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
               {activeSlide.ctaLabel && activeSlide.ctaHref ? (
                 <Link
                   href={activeSlide.ctaHref}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#102B50] hover:bg-[#0b1f3a] text-white px-7 py-3 text-xs sm:text-sm font-sans font-semibold transition-all shadow-md hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#A65F43] hover:bg-[#8e4f36] text-white px-7 py-3 text-xs sm:text-sm font-sans font-semibold transition-all shadow-md hover:-translate-y-0.5"
                 >
                   <span>{activeSlide.ctaLabel}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -134,7 +134,7 @@ export function HomeHeroCarousel({ slides }: HomeHeroCarouselProps) {
               {activeSlide.secondaryCtaLabel && activeSlide.secondaryCtaHref ? (
                 <Link
                   href={activeSlide.secondaryCtaHref}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#102B50]/30 bg-white/75 hover:bg-white backdrop-blur-sm text-[#102B50] px-6 py-3 text-xs sm:text-sm font-sans font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-[#102B50]/60 hover:bg-[#102B50]/85 backdrop-blur-sm text-white px-6 py-3 text-xs sm:text-sm font-sans font-semibold transition-colors"
                 >
                   <span>{activeSlide.secondaryCtaLabel}</span>
                 </Link>
