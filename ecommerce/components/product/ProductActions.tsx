@@ -166,8 +166,8 @@ export function ProductActions({ product, isStickyMobile, selectedVariant }: Pro
             <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} />
           </button>
 
-          <span className="text-xs font-sans text-ink-soft">
-            {effectiveStock > 0 ? 'In stock' : allowPreorder ? 'Preorder' : 'Out of stock'}
+          <span className="text-xs font-sans font-semibold text-badge">
+            {effectiveStock > 0 ? 'Limited Stock' : allowPreorder ? 'Preorder' : 'Out of stock'}
           </span>
         </div>
 
