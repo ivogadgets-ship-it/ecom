@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowUpDown, CalendarRange, ChevronDown, ChevronUp, Download, Filter, Plus, RefreshCw, Search, SlidersHorizontal } from 'lucide-react'
 import { batchUpdateOrders, getOrders, type OrderRecord } from '@/lib/actions/order-actions'
 import PaginationBar from '@/components/ui/PaginationBar'
+import { BulkActionsBar } from '@/components/admin/orders/BulkActionsBar'
 import { getAllowedFulfillmentStatuses, getFulfillmentDisplayLabel, getPaymentDisplayLabel } from '@/lib/orders/workflow'
 
 const PAGE_SIZE = 12
@@ -38,8 +39,6 @@ const DEFAULT_FILTERS: OrdersFilterState = {
 }
 
 const PAYMENT_OPTIONS = ['paid', 'partially_paid', 'unpaid', 'pending', 'failed', 'refunded']
-const BATCH_FULFILLMENT_OPTIONS = ['processing', 'shipped', 'delivered', 'completed', 'cancelled', 'returned']
-const BATCH_PAYMENT_OPTIONS = ['paid', 'unpaid', 'failed', 'refunded']
 
 function formatCurrency(amount: number) {
   return `₹${amount.toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`
@@ -116,9 +115,7 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const [batchFulfillmentStatus, setBatchFulfillmentStatus] = useState('')
-  const [batchPaymentStatus, setBatchPaymentStatus] = useState('')
-  const [batchMessage, setBatchMessage] = useState<string | null>(null)
+  const [batchNotice, setBatchNotice] = useState<{ tone: 'success' | 'error' | 'info'; text: string } | null>(null)
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
   const [isBatchWorking, startBatchTransition] = useTransition()
   const [, startTransition] = useTransition()
@@ -192,9 +189,10 @@ export default function OrdersPage() {
 
   const allPageSelected = orders.length > 0 && selectedIds.length === orders.length
 
-  const handleBatchApply = (mode: 'fulfillment' | 'payment') => {
-    const fulfillmentStatus = mode === 'fulfillment' ? batchFulfillmentStatus : undefined
-    const paymentStatus = mode === 'payment' ? batchPaymentStatus : undefined
+  const handleBatchApply = (mode: 'fulfillment' | 'payment', nextStatus: string) => {
+    const fulfillmentStatus = mode === 'fulfillment' ? nextStatus : undefined
+    const paymentStatus = mode === 'payment' ? nextStatus : undefined
+    setBatchNotice(null)
 
     startBatchTransition(async () => {
       const result = await batchUpdateOrders({
@@ -203,14 +201,24 @@ export default function OrdersPage() {
         paymentStatus,
       })
 
-      if (result.error) {
-        setBatchMessage(result.error)
-      } else {
-        setBatchMessage(`${result.updated || 0} orders updated.`)
-        if (mode === 'fulfillment') setBatchFulfillmentStatus('')
-        if (mode === 'payment') setBatchPaymentStatus('')
-        await loadOrders(page, filters)
+      if (result.error && !result.updated) {
+        setBatchNotice({ tone: 'error', text: result.error })
+        return
       }
+
+      if (result.failures && result.failures.length > 0) {
+        setBatchNotice({
+          tone: 'info',
+          text: `${result.updated || 0} updated, ${result.failures.length} failed (${result.failures[0].error}).`,
+        })
+      } else {
+        setBatchNotice({
+          tone: 'success',
+          text: `${result.updated || 0} order${(result.updated || 0) === 1 ? '' : 's'} updated successfully.`,
+        })
+      }
+
+      await loadOrders(page, filters)
     })
   }
 
@@ -443,62 +451,24 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      {selectedIds.length > 0 && (
-        <div className="rounded-2xl border border-gray-900 bg-gray-900 p-4 text-white shadow-lg">
-          <div className="flex flex-col gap-4">
-            <div>
-              <p className="text-xs uppercase tracking-[0.25em] text-gray-400">Bulk actions</p>
-              <p className="mt-1 text-lg font-bold">{selectedIds.length} orders selected</p>
-              {batchMessage && <p className="mt-1 text-sm text-gray-300">{batchMessage}</p>}
-            </div>
-            <div className="grid gap-3 xl:grid-cols-[minmax(0,220px)_120px_minmax(0,220px)_120px_auto]">
-              <select
-                value={batchFulfillmentStatus}
-                onChange={(event) => setBatchFulfillmentStatus(event.target.value)}
-                className="rounded-xl border border-gray-700 bg-gray-950 px-4 py-3 text-sm text-white outline-none"
-              >
-                <option value="">Update fulfillment</option>
-                {BATCH_FULFILLMENT_OPTIONS.map((option) => (
-                  <option key={option} value={option}>{getFulfillmentDisplayLabel(option as Parameters<typeof getFulfillmentDisplayLabel>[0])}</option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => handleBatchApply('fulfillment')}
-                disabled={!batchFulfillmentStatus || isBatchWorking}
-                className="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-gray-900 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Apply
-              </button>
-
-              <select
-                value={batchPaymentStatus}
-                onChange={(event) => setBatchPaymentStatus(event.target.value)}
-                className="rounded-xl border border-gray-700 bg-gray-950 px-4 py-3 text-sm text-white outline-none"
-              >
-                <option value="">Update payment</option>
-                {BATCH_PAYMENT_OPTIONS.map((option) => (
-                  <option key={option} value={option}>{option}</option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => handleBatchApply('payment')}
-                disabled={!batchPaymentStatus || isBatchWorking}
-                className="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-gray-900 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Apply
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSelectedIds([])}
-                className="rounded-xl border border-gray-700 px-4 py-3 text-sm font-medium text-white"
-              >
-                Clear selection
-              </button>
-            </div>
-          </div>
+      {batchNotice && selectedIds.length === 0 && (
+        <div
+          className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm shadow-sm sm:px-5 ${
+            batchNotice.tone === 'error'
+              ? 'border-rose-200 bg-rose-50 text-rose-800'
+              : batchNotice.tone === 'success'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-sky-200 bg-sky-50 text-sky-800'
+          }`}
+        >
+          <span>{batchNotice.text}</span>
+          <button
+            type="button"
+            onClick={() => setBatchNotice(null)}
+            className="text-xs font-semibold uppercase tracking-wider opacity-70 hover:opacity-100"
+          >
+            Dismiss
+          </button>
         </div>
       )}
 
@@ -764,6 +734,19 @@ export default function OrdersPage() {
           onPageChange={(nextPage) => startTransition(() => loadOrders(nextPage, filters))}
         />
       </div>
+
+      <BulkActionsBar
+        selectedIds={selectedIds}
+        isBatchWorking={isBatchWorking}
+        notice={batchNotice}
+        onClearNotice={() => setBatchNotice(null)}
+        onApplyFulfillment={(status) => handleBatchApply('fulfillment', status)}
+        onApplyPayment={(status) => handleBatchApply('payment', status)}
+        onClearSelection={() => {
+          setSelectedIds([])
+          setBatchNotice(null)
+        }}
+      />
     </div>
   )
 }

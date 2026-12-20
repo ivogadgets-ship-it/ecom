@@ -5,13 +5,13 @@ export const BRAND = {
   tagline: 'Complete gadget shop',
   description:
     'Shop genuine smartphones, audio, wearables, chargers and accessories at gadget.ivo. Warranty-backed gadgets shipped fast across India.',
-  email: 'support@gadgetivo.com',
+  email: 'Ivo.gadgets@gmail.com',
   instagram: '@gadget.ivo',
   instagramUrl: 'https://www.instagram.com/gadget.ivo',
   domain: 'gadgetivo.com',
   siteUrl: 'https://www.gadgetivo.com',
-  whatsapp: '919995065658',
-  whatsappDisplay: '+91 99950 65658',
+  whatsapp: '918113874969',
+  whatsappDisplay: '+91 81138 74969',
 } as const;
 
 export const whatsappLink = (message?: string) =>

@@ -165,6 +165,17 @@ export async function GET(request: Request) {
   const minAmount = parseOptionalNumber(url.searchParams.get('minAmount'))
   const maxAmount = parseOptionalNumber(url.searchParams.get('maxAmount'))
   const limit = Math.min(Number(url.searchParams.get('limit') || 5000), 10000)
+  const rawIds = (url.searchParams.get('ids') || '').trim()
+  const selectedIds = rawIds
+    ? Array.from(
+        new Set(
+          rawIds
+            .split(',')
+            .map((id) => id.trim())
+            .filter((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+        )
+      )
+    : []
 
   const admin = createAdminClient()
   const capabilities = await getCapabilities(admin)
@@ -179,41 +190,45 @@ export async function GET(request: Request) {
     .order('created_at', { ascending: false })
     .limit(limit)
 
-  if (from) query = query.gte('created_at', `${from}T00:00:00.000Z`)
-  if (to) query = query.lte('created_at', `${to}T23:59:59.999Z`)
-  if (fulfillmentStatus && fulfillmentColumn) query = query.eq(fulfillmentColumn, fulfillmentStatus)
-  if (paymentStatus && paymentColumn) query = query.eq(paymentColumn, paymentStatus)
-  if (salesChannel && channelColumn) query = query.eq(channelColumn, salesChannel)
-  if (paymentMethod && capabilities.hasPaymentMethod) query = query.ilike('payment_method', `%${paymentMethod}%`)
-  if (typeof minAmount === 'number' && amountColumn) query = query.gte(amountColumn, minAmount)
-  if (typeof maxAmount === 'number' && amountColumn) query = query.lte(amountColumn, maxAmount)
+  if (selectedIds.length > 0) {
+    query = query.in('id', selectedIds)
+  } else {
+    if (from) query = query.gte('created_at', `${from}T00:00:00.000Z`)
+    if (to) query = query.lte('created_at', `${to}T23:59:59.999Z`)
+    if (fulfillmentStatus && fulfillmentColumn) query = query.eq(fulfillmentColumn, fulfillmentStatus)
+    if (paymentStatus && paymentColumn) query = query.eq(paymentColumn, paymentStatus)
+    if (salesChannel && channelColumn) query = query.eq(channelColumn, salesChannel)
+    if (paymentMethod && capabilities.hasPaymentMethod) query = query.ilike('payment_method', `%${paymentMethod}%`)
+    if (typeof minAmount === 'number' && amountColumn) query = query.gte(amountColumn, minAmount)
+    if (typeof maxAmount === 'number' && amountColumn) query = query.lte(amountColumn, maxAmount)
 
-  if (customerType !== 'all' && capabilities.hasCustomerId) {
-    if (customerType === 'registered') {
-      query = query.not('customer_id', 'is', null)
-    } else if (customerType === 'guest') {
-      query = query.is('customer_id', null)
-      if (capabilities.hasGuestEmail) query = query.not('guest_email', 'is', null)
-      else if (capabilities.hasGuestPhone) query = query.not('guest_phone', 'is', null)
-    } else if (customerType === 'walk-in') {
-      query = query.is('customer_id', null)
-      if (capabilities.hasGuestEmail) query = query.is('guest_email', null)
-      if (capabilities.hasGuestPhone) query = query.is('guest_phone', null)
+    if (customerType !== 'all' && capabilities.hasCustomerId) {
+      if (customerType === 'registered') {
+        query = query.not('customer_id', 'is', null)
+      } else if (customerType === 'guest') {
+        query = query.is('customer_id', null)
+        if (capabilities.hasGuestEmail) query = query.not('guest_email', 'is', null)
+        else if (capabilities.hasGuestPhone) query = query.not('guest_phone', 'is', null)
+      } else if (customerType === 'walk-in') {
+        query = query.is('customer_id', null)
+        if (capabilities.hasGuestEmail) query = query.is('guest_email', null)
+        if (capabilities.hasGuestPhone) query = query.is('guest_phone', null)
+      }
     }
-  }
 
-  if (searchTerm) {
-    if (!isNaN(Number(searchTerm))) {
-      query = query.eq('order_number', Number(searchTerm))
-    } else {
-      const customerIds = capabilities.hasCustomerId ? await searchCustomerIds(admin, searchTerm) : []
-      const orClauses: string[] = []
-      if (capabilities.hasGuestEmail) orClauses.push(`guest_email.ilike.%${searchTerm}%`)
-      if (capabilities.hasGuestPhone) orClauses.push(`guest_phone.ilike.%${searchTerm}%`)
-      if (capabilities.hasCustomerId && customerIds.length > 0) orClauses.push(`customer_id.in.(${customerIds.join(',')})`)
+    if (searchTerm) {
+      if (!isNaN(Number(searchTerm))) {
+        query = query.eq('order_number', Number(searchTerm))
+      } else {
+        const customerIds = capabilities.hasCustomerId ? await searchCustomerIds(admin, searchTerm) : []
+        const orClauses: string[] = []
+        if (capabilities.hasGuestEmail) orClauses.push(`guest_email.ilike.%${searchTerm}%`)
+        if (capabilities.hasGuestPhone) orClauses.push(`guest_phone.ilike.%${searchTerm}%`)
+        if (capabilities.hasCustomerId && customerIds.length > 0) orClauses.push(`customer_id.in.(${customerIds.join(',')})`)
 
-      if (orClauses.length > 0) {
-        query = query.or(orClauses.join(','))
+        if (orClauses.length > 0) {
+          query = query.or(orClauses.join(','))
+        }
       }
     }
   }
@@ -256,7 +271,7 @@ export async function GET(request: Request) {
     status: 200,
     headers: {
       'Content-Type': 'text/csv',
-      'Content-Disposition': 'attachment; filename="orders.csv"',
+      'Content-Disposition': `attachment; filename="${selectedIds.length > 0 ? `orders-selected-${selectedIds.length}.csv` : 'orders.csv'}"`,
     },
   })
 }

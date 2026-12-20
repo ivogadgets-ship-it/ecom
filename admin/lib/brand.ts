@@ -4,8 +4,8 @@ export const BRAND = {
   name: 'gadget.ivo',
   adminName: 'gadget.ivo Admin',
   tagline: 'Complete gadget shop',
-  email: 'support@gadgetivo.com',
-  phone: '+91 99950 65658',
+  email: 'Ivo.gadgets@gmail.com',
+  phone: '+91 81138 74969',
   website: 'www.gadgetivo.com',
   instagram: '@gadget.ivo',
 } as const;
