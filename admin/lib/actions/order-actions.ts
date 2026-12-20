@@ -2873,7 +2873,89 @@ export async function getCustomer(id: string) {
         .eq('customer_id', id)
         .order('created_at', { ascending: false })
 
-    return { ...customer, orders: orders || [] }
+    // Fetch saved addresses from customer_addresses
+    const { data: savedAddresses } = await supabase
+        .from('customer_addresses')
+        .select('*')
+        .eq('customer_id', id)
+        .order('is_default', { ascending: false })
+        .order('created_at', { ascending: false })
+
+    return { ...customer, orders: orders || [], saved_addresses: savedAddresses || [] }
+}
+
+export async function saveCustomerAddress(
+    customerId: string,
+    input: {
+        id?: string
+        full_name: string
+        phone?: string
+        address_line: string
+        city: string
+        state: string
+        pincode: string
+        is_default?: boolean
+    }
+) {
+    await requireActionPermission(['manage_customers', 'manage_orders'])
+    const supabase = await createClient()
+
+    const payload = {
+        customer_id: customerId,
+        full_name: input.full_name.trim(),
+        phone: input.phone?.trim() || null,
+        address_line: input.address_line.trim(),
+        city: input.city.trim(),
+        state: input.state.trim(),
+        pincode: input.pincode.trim(),
+        is_default: Boolean(input.is_default),
+    }
+
+    if (!payload.full_name || !payload.address_line || !payload.city || !payload.state || !payload.pincode) {
+        return { error: 'Please fill in all required address fields.' }
+    }
+
+    if (payload.is_default) {
+        await supabase
+            .from('customer_addresses')
+            .update({ is_default: false })
+            .eq('customer_id', customerId)
+    }
+
+    if (input.id) {
+        const { error } = await supabase
+            .from('customer_addresses')
+            .update(payload)
+            .eq('id', input.id)
+            .eq('customer_id', customerId)
+
+        if (error) return { error: error.message }
+    } else {
+        const { error } = await supabase
+            .from('customer_addresses')
+            .insert(payload)
+
+        if (error) return { error: error.message }
+    }
+
+    revalidatePath(`/admin/customers/${customerId}`)
+    return { success: true }
+}
+
+export async function deleteCustomerAddress(customerId: string, addressId: string) {
+    await requireActionPermission(['manage_customers', 'manage_orders'])
+    const supabase = await createClient()
+
+    const { error } = await supabase
+        .from('customer_addresses')
+        .delete()
+        .eq('id', addressId)
+        .eq('customer_id', customerId)
+
+    if (error) return { error: error.message }
+
+    revalidatePath(`/admin/customers/${customerId}`)
+    return { success: true }
 }
 
 export async function updateCustomer(id: string, formData: FormData) {

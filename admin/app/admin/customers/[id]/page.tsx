@@ -2,9 +2,15 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { getCustomer, updateCustomer, deleteCustomer } from '@/lib/actions/order-actions'
+import {
+    getCustomer,
+    updateCustomer,
+    deleteCustomer,
+    saveCustomerAddress,
+    deleteCustomerAddress,
+} from '@/lib/actions/order-actions'
 import Link from 'next/link'
-import { ArrowLeft, User, ShoppingBag, MapPin, Edit2, Trash2, Save, X } from 'lucide-react'
+import { ArrowLeft, MapPin, Edit2, Trash2, Save, X, Plus } from 'lucide-react'
 import Input from '@/components/ui/Input'
 import ConfirmationDialog from '@/components/ui/ConfirmationDialog'
 
@@ -21,6 +27,96 @@ export default function CustomerDetailPage() {
     // Dialog State
     const [deleteDTOpen, setDeleteDTOpen] = useState(false)
     const [deleting, setDeleting] = useState(false)
+
+    // Address Form State
+    const [addressFormOpen, setAddressFormOpen] = useState(false)
+    const [savingAddress, setSavingAddress] = useState(false)
+    const [addressError, setAddressError] = useState<string | null>(null)
+    const [addressForm, setAddressForm] = useState({
+        id: '' as string,
+        full_name: '',
+        phone: '',
+        address_line: '',
+        city: '',
+        state: '',
+        pincode: '',
+        is_default: false,
+    })
+
+    const openNewAddressForm = () => {
+        setAddressError(null)
+        setAddressForm({
+            id: '',
+            full_name: [customer?.first_name, customer?.last_name].filter(Boolean).join(' ').trim(),
+            phone: customer?.phone || '',
+            address_line: '',
+            city: '',
+            state: '',
+            pincode: '',
+            is_default: !customer?.saved_addresses?.length,
+        })
+        setAddressFormOpen(true)
+    }
+
+    const openEditAddressForm = (address: {
+        id: string
+        full_name?: string | null
+        phone?: string | null
+        address_line?: string | null
+        city?: string | null
+        state?: string | null
+        pincode?: string | null
+        is_default?: boolean | null
+    }) => {
+        setAddressError(null)
+        setAddressForm({
+            id: address.id,
+            full_name: address.full_name || '',
+            phone: address.phone || '',
+            address_line: address.address_line || '',
+            city: address.city || '',
+            state: address.state || '',
+            pincode: address.pincode || '',
+            is_default: Boolean(address.is_default),
+        })
+        setAddressFormOpen(true)
+    }
+
+    const handleSaveAddress = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setSavingAddress(true)
+        setAddressError(null)
+
+        const res = await saveCustomerAddress(customer.id, {
+            id: addressForm.id || undefined,
+            full_name: addressForm.full_name,
+            phone: addressForm.phone,
+            address_line: addressForm.address_line,
+            city: addressForm.city,
+            state: addressForm.state,
+            pincode: addressForm.pincode,
+            is_default: addressForm.is_default,
+        })
+
+        setSavingAddress(false)
+        if (res.error) {
+            setAddressError(res.error)
+            return
+        }
+
+        setAddressFormOpen(false)
+        loadCustomer()
+    }
+
+    const handleDeleteAddress = async (addressId: string) => {
+        setAddressError(null)
+        const res = await deleteCustomerAddress(customer.id, addressId)
+        if (res.error) {
+            setAddressError(res.error)
+            return
+        }
+        loadCustomer()
+    }
 
     useEffect(() => {
         if (params.id) {
@@ -109,6 +205,9 @@ export default function CustomerDetailPage() {
                                             <Edit2 className="w-4 h-4 mr-2" /> Edit
                                         </button>
                                         <button
+                                            type="button"
+                                            onClick={() => setDeleteDTOpen(true)}
+                                            aria-label="Delete customer"
                                             className="flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-red-600 bg-white hover:bg-red-50"
                                         >
                                             <Trash2 className="w-4 h-4" />
@@ -147,16 +246,150 @@ export default function CustomerDetailPage() {
                         </div>
                     </div>
 
-                    {/* Addresses Placeholder */}
+                    {/* Saved Addresses */}
                     <div className="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-sm">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-sm font-semibold text-gray-900">Addresses</h3>
-                            <button className="text-xs text-gray-900 font-medium hover:text-black">+ Add</button>
+                            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                                <MapPin className="w-4 h-4 text-gray-400" />
+                                Addresses
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={openNewAddressForm}
+                                className="inline-flex items-center gap-1 text-xs text-gray-900 font-semibold hover:text-black"
+                            >
+                                <Plus className="w-3.5 h-3.5" /> Add
+                            </button>
                         </div>
-                        <div className="text-sm text-gray-500 italic">No addresses saved.</div>
-                        {/* 
-                            Implement address loop here from customer.addresses jsonb 
-                        */}
+
+                        {addressError && (
+                            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                                {addressError}
+                            </div>
+                        )}
+
+                        {addressFormOpen && (
+                            <form onSubmit={handleSaveAddress} className="mb-4 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                                <Input
+                                    label="Full Name"
+                                    value={addressForm.full_name}
+                                    onChange={(e) => setAddressForm({ ...addressForm, full_name: e.target.value })}
+                                    required
+                                />
+                                <Input
+                                    label="Phone"
+                                    value={addressForm.phone}
+                                    onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })}
+                                />
+                                <Input
+                                    label="Address"
+                                    value={addressForm.address_line}
+                                    onChange={(e) => setAddressForm({ ...addressForm, address_line: e.target.value })}
+                                    required
+                                />
+                                <div className="grid grid-cols-2 gap-2">
+                                    <Input
+                                        label="City"
+                                        value={addressForm.city}
+                                        onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })}
+                                        required
+                                    />
+                                    <Input
+                                        label="State"
+                                        value={addressForm.state}
+                                        onChange={(e) => setAddressForm({ ...addressForm, state: e.target.value })}
+                                        required
+                                    />
+                                </div>
+                                <Input
+                                    label="Pincode"
+                                    value={addressForm.pincode}
+                                    onChange={(e) => setAddressForm({ ...addressForm, pincode: e.target.value })}
+                                    required
+                                />
+                                <label className="flex items-center gap-2 text-xs text-gray-700">
+                                    <input
+                                        type="checkbox"
+                                        checked={addressForm.is_default}
+                                        onChange={(e) => setAddressForm({ ...addressForm, is_default: e.target.checked })}
+                                        className="rounded border-gray-300 text-gray-900 focus:ring-gray-900"
+                                    />
+                                    Set as default address
+                                </label>
+                                <div className="flex gap-2 pt-1">
+                                    <button
+                                        type="submit"
+                                        disabled={savingAddress}
+                                        className="flex-1 bg-gray-900 text-white py-2 rounded-lg text-xs font-semibold hover:bg-black disabled:opacity-50"
+                                    >
+                                        {savingAddress ? 'Saving...' : addressForm.id ? 'Update Address' : 'Save Address'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setAddressFormOpen(false)}
+                                        className="flex-1 bg-white border border-gray-300 text-gray-700 py-2 rounded-lg text-xs font-semibold hover:bg-gray-50"
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+
+                        {customer.saved_addresses && customer.saved_addresses.length > 0 ? (
+                            <div className="space-y-3">
+                                {customer.saved_addresses.map((address: {
+                                    id: string
+                                    full_name?: string | null
+                                    phone?: string | null
+                                    address_line?: string | null
+                                    city?: string | null
+                                    state?: string | null
+                                    pincode?: string | null
+                                    is_default?: boolean | null
+                                }) => (
+                                    <div key={address.id} className="rounded-xl border border-gray-200 p-3 text-sm">
+                                        <div className="flex items-start justify-between gap-2">
+                                            <div>
+                                                <p className="font-semibold text-gray-900 flex items-center gap-1.5">
+                                                    {address.full_name || 'Customer'}
+                                                    {address.is_default && (
+                                                        <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-700">
+                                                            Default
+                                                        </span>
+                                                    )}
+                                                </p>
+                                                <p className="text-xs text-gray-600 mt-1">{address.address_line}</p>
+                                                <p className="text-xs text-gray-600">
+                                                    {[address.city, address.state].filter(Boolean).join(', ')}
+                                                    {address.pincode ? ` - ${address.pincode}` : ''}
+                                                </p>
+                                                {address.phone && <p className="text-xs text-gray-500 mt-1">{address.phone}</p>}
+                                            </div>
+                                            <div className="flex items-center gap-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEditAddressForm(address)}
+                                                    aria-label="Edit address"
+                                                    className="p-1.5 text-gray-400 hover:text-gray-900 rounded-md hover:bg-gray-100"
+                                                >
+                                                    <Edit2 className="w-3.5 h-3.5" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDeleteAddress(address.id)}
+                                                    aria-label="Delete address"
+                                                    className="p-1.5 text-gray-400 hover:text-red-600 rounded-md hover:bg-red-50"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : !addressFormOpen ? (
+                            <div className="text-sm text-gray-500 italic">No addresses saved.</div>
+                        ) : null}
                     </div>
                 </div>
 
