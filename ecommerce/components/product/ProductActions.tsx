@@ -167,7 +167,7 @@ export function ProductActions({ product, isStickyMobile, selectedVariant }: Pro
           </button>
 
           <span className="text-xs font-sans text-ink-soft">
-            {effectiveStock > 0 ? `${effectiveStock} in stock` : allowPreorder ? 'Preorder' : 'Out of stock'}
+            {effectiveStock > 0 ? 'In stock' : allowPreorder ? 'Preorder' : 'Out of stock'}
           </span>
         </div>
 

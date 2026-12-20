@@ -396,9 +396,7 @@ export default function VariantSelectorShell({
                     ? "Currently out of stock"
                     : isPreorder
                       ? "Available for Preorder — Ships in 3 weeks"
-                      : currentStock <= 5
-                        ? `Only ${currentStock} left in stock!`
-                        : "In Stock"}
+                      : "In Stock"}
               </div>
 
               <ProductActions
