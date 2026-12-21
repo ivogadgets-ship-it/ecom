@@ -1,7 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import {
   finalizePaidOrder,
-  getOrderIdByProviderReference,
+  getPaymentByProviderReference,
+  sendPostPaymentNotifications,
   verifyRazorpaySignature,
 } from '@/lib/server/checkout';
 import { logAudit } from '@/lib/server/audit';
@@ -30,28 +31,36 @@ export async function POST(req: Request) {
       razorpaySignature,
     });
 
-    const matchedOrderId = await getOrderIdByProviderReference('razorpay', razorpayOrderId);
-    if (!matchedOrderId || matchedOrderId !== orderId) {
-      return NextResponse.json({ error: 'Payment does not belong to this order.' }, { status: 400 });
-    }
-
     if (!isValidSignature) {
       return NextResponse.json({ error: 'Payment verification failed.' }, { status: 400 });
     }
 
-    await finalizePaidOrder({
+    const payment = await getPaymentByProviderReference('razorpay', razorpayOrderId);
+    if (!payment?.order_id || payment.order_id !== orderId) {
+      return NextResponse.json({ error: 'Payment does not belong to this order.' }, { status: 400 });
+    }
+
+    const { shouldNotify } = await finalizePaidOrder({
       orderId,
       provider: 'razorpay',
       providerReference: razorpayOrderId,
       amount,
+      existingPaymentId: payment.id,
+      skipPostPaymentSideEffects: true,
     });
 
-    await logAudit({
-      action: 'payment.paid',
-      entityType: 'order',
-      entityId: orderId,
-      after: { razorpay_order_id: razorpayOrderId, razorpay_payment_id: razorpayPaymentId, amount }
-    })
+    // Send emails and audit log after returning the HTTP response so checkout feels instant.
+    after(async () => {
+      await Promise.allSettled([
+        shouldNotify ? sendPostPaymentNotifications(orderId) : Promise.resolve(),
+        logAudit({
+          action: 'payment.paid',
+          entityType: 'order',
+          entityId: orderId,
+          after: { razorpay_order_id: razorpayOrderId, razorpay_payment_id: razorpayPaymentId, amount },
+        }),
+      ]);
+    });
 
     return NextResponse.json({ success: true, orderId });
   } catch (err: unknown) {

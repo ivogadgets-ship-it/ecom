@@ -297,7 +297,7 @@ export async function getSubcategories(parentSlug: string): Promise<Category[]> 
   }));
 }
 
-export async function getFeaturedProducts(): Promise<Product[]> {
+export async function getFeaturedProducts(limit = 8): Promise<Product[]> {
   const { data, error } = await supabase
     .from('products')
     .select(`
@@ -317,7 +317,8 @@ export async function getFeaturedProducts(): Promise<Product[]> {
     `)
     .eq('is_featured', true)
     .eq('status', 'active')
-    .limit(8);
+    .order('created_at', { ascending: false })
+    .limit(limit);
 
   if (error || !data) return [];
 

@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
-import { getCategories, getSubcategories } from '@/lib/api/home';
+import { getCategories, getFeaturedProducts, getSubcategories } from '@/lib/api/home';
 import { getProductBySlug, getProducts, getProductsByCategory } from '@/lib/api/product';
 import { getHomeBannerSettings } from '@/lib/server/app-settings';
 
@@ -34,6 +34,14 @@ export const getCachedProducts = cache(
     ['catalog:products'],
     { tags: [CATALOG_TAG], revalidate: CATALOG_REVALIDATE }
   )
+);
+
+/** Featured products for the homepage Bestsellers section. */
+export const getCachedFeaturedProducts = cache(
+  unstable_cache((limit: number) => getFeaturedProducts(limit), ['catalog:featured-products'], {
+    tags: [CATALOG_TAG],
+    revalidate: CATALOG_REVALIDATE,
+  })
 );
 
 /** Newest products for the homepage strip; avoids loading the whole catalogue. */

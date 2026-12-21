@@ -9,3 +9,17 @@ export const BRAND = {
   website: 'www.gadgetivo.com',
   instagram: '@gadget.ivo',
 } as const;
+
+export const SHIPPING_FROM = {
+  businessName: 'Gadget.ivo',
+  addressLine1: 'Gadget.ivo Athiyathil karattil (H)',
+  addressLine2: 'Mavumkunnu, Tirur',
+  district: 'Malappuram',
+  state: 'Kerala',
+  pincode: '676101',
+  country: 'India',
+  phone: '+91 98463 05172',
+  customerId: '1555725575',
+  formattedAddress:
+    'Gadget.ivo Athiyathil karattil (H), Mavumkunnu, Tirur, Malappuram, Kerala - 676101, India',
+} as const;

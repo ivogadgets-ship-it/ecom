@@ -992,6 +992,7 @@ function normalizeOrderSummary(order: RawOrderRow, customer?: CustomerSummary | 
         delivered_at: getStringField(order, 'delivered_at'),
         delivery_notes: getStringField(order, 'delivery_notes'),
         customers: normalizedCustomer,
+        order_items: (order.order_items ?? []) as OrderDetailRow['order_items'],
     }
 }
 
@@ -1303,7 +1304,7 @@ export async function getOrders({
 
     let dbQuery = admin
         .from('orders')
-        .select('*, order_items(count)', { count: 'exact' })
+        .select('*, order_items(*, product_variants(id, sku, products(title)))', { count: 'exact' })
         .range(from, to)
 
     if (sortBy === 'oldest') {

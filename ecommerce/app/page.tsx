@@ -8,8 +8,8 @@ import { DEFAULT_SITE_URL, getSiteUrl } from '@/lib/server/site-url';
 import { resolveCategoryShowcaseCards } from '@/lib/server/app-settings';
 import {
   getCachedCategories,
+  getCachedFeaturedProducts,
   getCachedHomeBannerSettings,
-  getCachedHomeProducts,
 } from '@/lib/server/catalog';
 import { HomeHeroCarousel } from '@/components/home/HomeHeroCarousel';
 import { ProductCard } from '@/components/product/ProductCard';
@@ -112,7 +112,7 @@ export default async function Home() {
   const [bannerSettings, categories, products] = await Promise.all([
     getCachedHomeBannerSettings(),
     getCachedCategories(),
-    getCachedHomeProducts(8),
+    getCachedFeaturedProducts(8),
   ]);
 
   const collectionCards = resolveCategoryShowcaseCards(
@@ -169,25 +169,27 @@ export default async function Home() {
         </section>
 
         {/* ─── 3. BESTSELLERS ──────────────────────────────────────── */}
-        <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 pt-6 sm:pt-8 pb-4">
-          <SectionHeader title="Bestsellers" viewAllHref="/products" />
+        {bestsellers.length > 0 ? (
+          <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 pt-6 sm:pt-8 pb-4">
+            <SectionHeader title="Bestsellers" viewAllHref="/products" />
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 mt-4">
-            {bestsellers.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 mt-4">
+              {bestsellers.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
 
-          <div className="mt-7 flex justify-center">
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-2 rounded-full bg-accent hover:bg-accent-strong text-white px-8 py-3 text-xs sm:text-sm font-sans font-semibold transition-all shadow-sm"
-            >
-              <span>Shop All</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </section>
+            <div className="mt-7 flex justify-center">
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-2 rounded-full bg-accent hover:bg-accent-strong text-white px-8 py-3 text-xs sm:text-sm font-sans font-semibold transition-all shadow-sm"
+              >
+                <span>Shop All</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </section>
+        ) : null}
 
         {/* ─── 4. TRUST / BENEFITS STRIP ───────────────────────────── */}
         <section className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 py-6 sm:py-8">

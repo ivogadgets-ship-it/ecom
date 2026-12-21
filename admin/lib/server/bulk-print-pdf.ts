@@ -1,6 +1,6 @@
 import PDFDocument from 'pdfkit'
 import { normalizeInvoiceTemplate } from '@/lib/invoice-template'
-import { BRAND } from '@/lib/brand'
+import { BRAND, SHIPPING_FROM } from '@/lib/brand'
 
 export type BulkPrintType = 'invoices' | 'labels' | 'packing-slips'
 
@@ -204,10 +204,16 @@ function resolveLogoPath(): string | null {
 
 function getStoreContext(settings: BulkPrintSettings) {
   return {
-    storeName: settings?.store_name?.trim() || BRAND.name,
-    storeAddress: settings?.store_address?.trim() || '',
+    storeName: settings?.store_name?.trim() || SHIPPING_FROM.businessName,
+    storeAddress: settings?.store_address?.trim() || SHIPPING_FROM.formattedAddress,
     storeEmail: settings?.store_email?.trim() || BRAND.email,
-    storePhone: settings?.store_phone?.trim() || BRAND.phone,
+    storePhone: settings?.store_phone?.trim() || SHIPPING_FROM.phone,
+    fromName: SHIPPING_FROM.businessName,
+    fromLine1: SHIPPING_FROM.addressLine1,
+    fromLine2: SHIPPING_FROM.addressLine2,
+    fromCityLine: `${SHIPPING_FROM.district}, ${SHIPPING_FROM.state} - ${SHIPPING_FROM.pincode}, ${SHIPPING_FROM.country}`,
+    fromPhone: SHIPPING_FROM.phone,
+    customerId: SHIPPING_FROM.customerId,
     gstin: settings?.gstin?.trim() || '',
     accentColor: normalizeInvoiceTemplate(settings?.invoice_template).accentColor || '#111827',
     logoPath: resolveLogoPath(),
@@ -287,8 +293,11 @@ function renderSingleInvoicePage(
   ].filter(Boolean)
 
   const fromLines = [
-    store.storeAddress,
-    store.storePhone,
+    store.fromLine1,
+    store.fromLine2,
+    store.fromCityLine,
+    `Ph: ${store.fromPhone}`,
+    `Customer ID: ${store.customerId}`,
     store.storeEmail,
   ].filter(Boolean)
 
@@ -508,7 +517,7 @@ function renderSingleShippingLabel(
   } else {
     doc.rect(M, y, CW, 28).fill('#f3f4f6').strokeColor('#111827').lineWidth(1).stroke()
     doc.font('Helvetica-Bold').fontSize(12).fillColor('#111827')
-    doc.text('PREPAID ORDER — DO NOT COLLECT', M, y + 9, { width: CW, align: 'center', lineBreak: false })
+    doc.text('PREPAID ORDER', M, y + 9, { width: CW, align: 'center', lineBreak: false })
   }
 
   y += cod ? 44 : 38
@@ -573,7 +582,7 @@ function renderSingleShippingLabel(
   doc.text('CONTENTS SUMMARY', M + 4, y, { characterSpacing: 0.6, lineBreak: false })
   y += 10
 
-  const maxItemsY = LH - 84
+  const maxItemsY = LH - 118
   doc.font('Helvetica').fontSize(8).fillColor('#111827')
   const items = order.order_items || []
   for (let i = 0; i < items.length; i++) {
@@ -589,19 +598,23 @@ function renderSingleShippingLabel(
   }
 
   // Bottom FROM / Return Address block pinned at bottom
-  const fromY = LH - 72
-  doc.moveTo(M - 4, fromY).lineTo(LW - M + 4, fromY).strokeColor('#111827').lineWidth(1).stroke()
+  const fromY = LH - 104
+  doc.moveTo(M - 4, fromY).lineTo(LW - M + 4, fromY).strokeColor('#111827').lineWidth(1.1).stroke()
   doc.font('Helvetica-Bold').fontSize(7).fillColor('#6b7280')
-  doc.text('FROM / IF UNDELIVERED, RETURN TO:', M + 4, fromY + 6, { lineBreak: false })
+  doc.text('FROM / IF UNDELIVERED, RETURN TO:', M + 4, fromY + 5, { width: CW - 8, lineBreak: false })
   doc.font('Helvetica-Bold').fontSize(8.5).fillColor('#111827')
-  doc.text(store.storeName, M + 4, fromY + 16, { width: CW - 8, lineBreak: false })
-  doc.font('Helvetica').fontSize(7.5).fillColor('#374151')
-  const returnLine = [store.storeAddress, store.storePhone].filter(Boolean).join(' • ')
-  if (returnLine) {
-    doc.text(returnLine, M + 4, fromY + 27, { width: CW - 8, height: 22 })
-  }
-  doc.font('Helvetica').fontSize(7).fillColor('#6b7280')
-  doc.text(`Support: ${store.storeEmail}`, M + 4, LH - M - 12, { width: CW - 8, lineBreak: false })
+  doc.text(store.fromName, M + 4, fromY + 15, { width: 130, lineBreak: false })
+  doc.font('Helvetica-Bold').fontSize(7.5).fillColor('#111827')
+  doc.text(`Customer ID: ${store.customerId}`, M + 120, fromY + 16, { width: CW - 124, align: 'right', lineBreak: false })
+
+  doc.font('Helvetica').fontSize(7.5).fillColor('#111827')
+  doc.text(store.fromLine1, M + 4, fromY + 27, { width: CW - 8, lineBreak: false })
+  doc.text(store.fromLine2, M + 4, fromY + 37, { width: CW - 8, lineBreak: false })
+  doc.text(store.fromCityLine, M + 4, fromY + 47, { width: CW - 8, lineBreak: false })
+  doc.font('Helvetica-Bold').fontSize(7.5).fillColor('#111827')
+  doc.text(`Ph: ${store.fromPhone}`, M + 4, fromY + 58, { width: CW - 8, lineBreak: false })
+  doc.font('Helvetica').fontSize(6.8).fillColor('#6b7280')
+  doc.text(`Support: ${store.storeEmail}`, M + 4, LH - M - 10, { width: CW - 8, lineBreak: false })
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -633,7 +646,7 @@ function renderSinglePackingSlip(
 
   y += 22
   doc.font('Helvetica').fontSize(9).fillColor('#6b7280')
-  doc.text(store.storeName, PAD, y, { lineBreak: false })
+  doc.text(`${store.fromName}  •  Customer ID: ${store.customerId}`, PAD, y, { lineBreak: false })
   doc.text(`Date: ${fmtDate(order.created_at)}`, CR - 180, y, { width: 180, align: 'right', lineBreak: false })
 
   y += 18
@@ -755,11 +768,12 @@ function renderSinglePackingSlip(
   doc.text('Date: _______________', PAD + 260, footY + 14, { lineBreak: false })
   doc.text('QC Verified: [  ]', CR - 90, footY + 14, { width: 90, align: 'right', lineBreak: false })
   doc.font('Helvetica').fontSize(7.5).fillColor('#6b7280')
-  doc.text('Record an unboxing video from the sealed parcel to claim transit damage or missing items.', PAD, footY + 36, {
-    width: CW,
-    align: 'center',
-    lineBreak: false,
-  })
+  doc.text(
+    `FROM: ${store.fromLine1}, ${store.fromLine2}, ${store.fromCityLine}  •  Ph: ${store.fromPhone}  •  Customer ID: ${store.customerId}`,
+    PAD,
+    footY + 34,
+    { width: CW, align: 'center', lineBreak: false }
+  )
 }
 
 // ───────────────────────────────────────────────────────────────────────────

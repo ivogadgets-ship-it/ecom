@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { ArrowUpDown, CalendarRange, ChevronDown, ChevronUp, Download, Filter, Plus, RefreshCw, Search, SlidersHorizontal } from 'lucide-react'
 import { batchUpdateOrders, getOrders, repairOrders, type OrderRecord } from '@/lib/actions/order-actions'
@@ -50,6 +50,52 @@ function formatDateTime(value: string) {
     date: date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
     time: date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }),
   }
+}
+
+type OrderItemPreview = {
+  id: string
+  title: string
+  variantTitle: string | null
+  sku: string | null
+  quantity: number
+  unitPrice: number
+  totalPrice: number
+}
+
+function getOrderItemPreviews(order: OrderRecord): OrderItemPreview[] {
+  const rawItems = Array.isArray(order.order_items) ? order.order_items : []
+  return rawItems.map((raw) => {
+    const item = raw as Record<string, unknown>
+    const variant = (item.product_variants || null) as {
+      sku?: string | null
+      products?: { title?: string | null } | null
+    } | null
+    const quantity = Number(item.quantity ?? 0)
+    const unitPrice = Number(item.unit_price ?? 0)
+    const totalPrice = Number(item.total_price ?? unitPrice * quantity)
+    const title =
+      (typeof item.title === 'string' && item.title.trim()) ||
+      variant?.products?.title ||
+      'Product'
+    const variantTitle =
+      typeof item.variant_title === 'string' && item.variant_title.trim()
+        ? item.variant_title.trim()
+        : null
+    const sku =
+      (typeof item.sku === 'string' && item.sku.trim()) ||
+      variant?.sku ||
+      null
+
+    return {
+      id: String(item.id || `${order.id}-${title}-${sku || ''}`),
+      title,
+      variantTitle,
+      sku,
+      quantity: Number.isFinite(quantity) ? quantity : 0,
+      unitPrice: Number.isFinite(unitPrice) ? unitPrice : 0,
+      totalPrice: Number.isFinite(totalPrice) ? totalPrice : 0,
+    }
+  })
 }
 
 function getStatusBadge(status: string) {
@@ -115,7 +161,16 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [expandedIds, setExpandedIds] = useState<string[]>([])
   const [batchNotice, setBatchNotice] = useState<{ tone: 'success' | 'error' | 'info'; text: string } | null>(null)
+
+  const toggleExpanded = useCallback((orderId: string) => {
+    setExpandedIds((current) =>
+      current.includes(orderId)
+        ? current.filter((id) => id !== orderId)
+        : [...current, orderId]
+    )
+  }, [])
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
   const [isBatchWorking, startBatchTransition] = useTransition()
   const [, startTransition] = useTransition()
@@ -191,6 +246,11 @@ export default function OrdersPage() {
   }, [filters.salesChannel])
 
   const allPageSelected = orders.length > 0 && selectedIds.length === orders.length
+  const somePageSelected = selectedIds.length > 0 && !allPageSelected
+
+  const toggleSelectAllPage = useCallback(() => {
+    setSelectedIds(allPageSelected ? [] : orders.map((order) => order.id))
+  }, [allPageSelected, orders])
 
   const handleBatchApply = (mode: 'fulfillment' | 'payment', nextStatus: string) => {
     const fulfillmentStatus = mode === 'fulfillment' ? nextStatus : undefined
@@ -517,9 +577,43 @@ export default function OrdersPage() {
               <h2 className="text-lg font-bold text-gray-900">Orders Ledger</h2>
               <p className="text-sm text-gray-500">Manage your online storefront and guest orders.</p>
             </div>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <CalendarRange className="h-4 w-4" />
-              Page {page} of {Math.max(1, Math.ceil((count || 0) / PAGE_SIZE))}
+            <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+              {orders.length > 0 && (
+                <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-1.5">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-gray-700 select-none">
+                    <input
+                      type="checkbox"
+                      checked={allPageSelected}
+                      ref={(el) => {
+                        if (el) el.indeterminate = somePageSelected
+                      }}
+                      onChange={toggleSelectAllPage}
+                      aria-label="Select all orders on this page"
+                      className="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
+                    />
+                    <span>
+                      {allPageSelected
+                        ? `All ${orders.length} selected`
+                        : selectedIds.length > 0
+                          ? `${selectedIds.length} of ${orders.length} selected`
+                          : `Select all (${orders.length})`}
+                    </span>
+                  </label>
+                  {selectedIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIds([])}
+                      className="border-l border-gray-200 pl-2 text-xs font-semibold text-gray-500 transition hover:text-gray-900"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <CalendarRange className="h-4 w-4" />
+                Page {page} of {Math.max(1, Math.ceil((count || 0) / PAGE_SIZE))}
+              </div>
             </div>
           </div>
         </div>
@@ -535,6 +629,8 @@ export default function OrdersPage() {
             orders.map((order) => {
               const created = formatDateTime(order.created_at)
               const isSelected = selectedIds.includes(order.id)
+              const isExpanded = expandedIds.includes(order.id)
+              const itemPreviews = getOrderItemPreviews(order)
 
               return (
                 <div key={order.id} className={`space-y-4 px-4 py-4 ${isSelected ? 'bg-gray-50' : 'bg-white'}`}>
@@ -587,6 +683,41 @@ export default function OrdersPage() {
                     </div>
                   </div>
 
+                  {itemPreviews.length > 0 && (
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleExpanded(order.id)}
+                        className="inline-flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50"
+                      >
+                        <span>
+                          {isExpanded ? 'Hide ordered items' : `View ordered items (${itemPreviews.length})`}
+                        </span>
+                        {isExpanded ? <ChevronUp className="h-3.5 w-3.5 text-gray-500" /> : <ChevronDown className="h-3.5 w-3.5 text-gray-500" />}
+                      </button>
+                      {isExpanded && (
+                        <div className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-gray-50/70">
+                          {itemPreviews.map((item) => (
+                            <div key={item.id} className="flex items-start justify-between gap-3 px-3 py-2 text-xs">
+                              <div className="min-w-0">
+                                <p className="font-semibold text-gray-900">{item.title}</p>
+                                {(item.variantTitle || item.sku) && (
+                                  <p className="text-[11px] text-gray-500">
+                                    {[item.variantTitle, item.sku ? `SKU: ${item.sku}` : null].filter(Boolean).join(' · ')}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="shrink-0 text-right">
+                                <p className="font-semibold text-gray-900">{formatCurrency(item.totalPrice)}</p>
+                                <p className="text-[11px] text-gray-500">Qty {item.quantity} × {formatCurrency(item.unitPrice)}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       {order.data_issues.length === 0 ? (
@@ -620,7 +751,11 @@ export default function OrdersPage() {
                   <input
                     type="checkbox"
                     checked={allPageSelected}
-                    onChange={(event) => setSelectedIds(event.target.checked ? orders.map((order) => order.id) : [])}
+                    ref={(el) => {
+                      if (el) el.indeterminate = somePageSelected
+                    }}
+                    onChange={toggleSelectAllPage}
+                    aria-label="Select all orders on this page"
                     className="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
                   />
                 </th>
@@ -652,9 +787,12 @@ export default function OrdersPage() {
                 orders.map((order) => {
                   const created = formatDateTime(order.created_at)
                   const isSelected = selectedIds.includes(order.id)
+                  const isExpanded = expandedIds.includes(order.id)
+                  const itemPreviews = getOrderItemPreviews(order)
 
                   return (
-                    <tr key={order.id} className={`transition ${isSelected ? 'bg-gray-50' : 'hover:bg-gray-50/80'}`}>
+                    <Fragment key={order.id}>
+                    <tr className={`transition ${isSelected ? 'bg-gray-50' : 'hover:bg-gray-50/80'}`}>
                       <td className="px-5 py-4 align-top">
                         <input
                           type="checkbox"
@@ -745,8 +883,20 @@ export default function OrdersPage() {
                           </div>
                         )}
                       </td>
-                      <td className="px-5 py-4 text-right align-top text-sm font-semibold text-gray-900">
-                        {order.item_count}
+                      <td className="px-5 py-4 text-right align-top">
+                        {itemPreviews.length > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleExpanded(order.id)}
+                            aria-expanded={isExpanded}
+                            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 transition hover:border-gray-300 hover:bg-gray-50"
+                          >
+                            <span>{order.item_count}</span>
+                            {isExpanded ? <ChevronUp className="h-3.5 w-3.5 text-gray-500" /> : <ChevronDown className="h-3.5 w-3.5 text-gray-500" />}
+                          </button>
+                        ) : (
+                          <span className="text-sm font-semibold text-gray-900">{order.item_count}</span>
+                        )}
                       </td>
                       <td className="px-5 py-4 text-right align-top">
                         <div className="text-sm font-bold text-gray-900">{formatCurrency(order.total_amount)}</div>
@@ -758,6 +908,37 @@ export default function OrdersPage() {
                         </Link>
                       </td>
                     </tr>
+                    {isExpanded && itemPreviews.length > 0 && (
+                      <tr className="bg-gray-50/70">
+                        <td colSpan={10} className="px-5 py-3">
+                          <div className="rounded-xl border border-gray-200 bg-white">
+                            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500">
+                              <span>Ordered products ({itemPreviews.length})</span>
+                              <span>Line total</span>
+                            </div>
+                            <div className="divide-y divide-gray-100">
+                              {itemPreviews.map((item) => (
+                                <div key={item.id} className="flex items-center justify-between gap-4 px-4 py-2.5 text-sm">
+                                  <div className="min-w-0">
+                                    <p className="font-semibold text-gray-900">{item.title}</p>
+                                    {(item.variantTitle || item.sku) && (
+                                      <p className="text-xs text-gray-500">
+                                        {[item.variantTitle, item.sku ? `SKU: ${item.sku}` : null].filter(Boolean).join(' · ')}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="shrink-0 text-right">
+                                    <p className="font-semibold text-gray-900">{formatCurrency(item.totalPrice)}</p>
+                                    <p className="text-xs text-gray-500">Qty {item.quantity} × {formatCurrency(item.unitPrice)}</p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                    </Fragment>
                   )
                 })
               )}

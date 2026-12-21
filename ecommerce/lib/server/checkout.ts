@@ -94,15 +94,18 @@ export async function calculateGrandTotal(
   const taxTotal = 0;
   // Only a server-validated coupon can reduce the total; the amount sent by the browser is never trusted.
   const discount = Math.min(Math.max(0, couponAmount), subtotal);
-  const shippingSettings = await getShippingSettings();
-  const shippingCharge =
-    calculateShippingCharge({
-      subtotal,
-      discount,
-      state: data.address.state,
-      settings: shippingSettings,
-      hasFreeDeliveryItem: hasFreeDelivery,
-    }) ?? shippingSettings.otherStatesShippingCharge;
+  let shippingCharge = 0;
+  if (!hasFreeDelivery) {
+    const shippingSettings = await getShippingSettings();
+    shippingCharge =
+      calculateShippingCharge({
+        subtotal,
+        discount,
+        state: data.address.state,
+        settings: shippingSettings,
+        hasFreeDeliveryItem: false,
+      }) ?? shippingSettings.otherStatesShippingCharge;
+  }
   const grandTotal = Math.max(0, subtotal - discount) + shippingCharge + taxTotal;
 
   return { taxTotal, discount, shippingCharge, grandTotal };
@@ -420,9 +423,11 @@ export function hasRazorpayWebhookSecret() {
 }
 
 export async function createPendingOrder(data: CheckoutData, items: CartItemInput[]) {
-  const variants = await fetchVariantPricingAndStock(items);
+  const [variants, customerId] = await Promise.all([
+    fetchVariantPricingAndStock(items),
+    resolveCheckoutCustomerId(data),
+  ]);
   const { pricedItems, subtotal } = validateAndPriceItems(items, variants);
-  const customerId = await resolveCheckoutCustomerId(data);
   let couponAmount = 0;
   if (data.couponCode) {
     const coupon = await validateCoupon(data.couponCode, subtotal);
@@ -454,6 +459,7 @@ export async function createPendingOrder(data: CheckoutData, items: CartItemInpu
     pricedItems.map((item) => ({ variant_id: item.variant_id, quantity: item.quantity }))
   );
 
+  const paymentRequestToken = randomUUID();
   const { data: orderParams, error: orderError } = await supabaseAdmin
     .from('orders')
     .insert({
@@ -482,6 +488,8 @@ export async function createPendingOrder(data: CheckoutData, items: CartItemInpu
       cod_balance_amount: codBalance,
       shipping_address: addressPayload,
       billing_address: addressPayload,
+      payment_request_token: paymentRequestToken,
+      payment_request_created_at: new Date().toISOString(),
     })
     .select('id')
     .single();
@@ -492,45 +500,38 @@ export async function createPendingOrder(data: CheckoutData, items: CartItemInpu
   }
 
   const orderId = orderParams.id;
-
-  const { error: addressError } = await supabaseAdmin
-    .from('order_addresses')
-    .insert({
-      order_id: orderId,
-      full_name: fullName,
-      phone: normalizePhone(data.guestPhone) || '',
-      address_line: `${data.address.addressLine} ${data.address.apartment || ''}`.trim(),
-      city: data.address.city,
-      state: data.address.state || null,
-      pincode: data.address.pincode,
-    });
-
-  if (addressError) {
-    await releaseVariantQuantities(reserved, orderId);
-    await supabaseAdmin.from('orders').delete().eq('id', orderId);
-    throw addressError;
-  }
-
   const orderItems = pricedItems.map((item) => ({
     ...item,
     order_id: orderId,
   }));
 
-  const { error: itemsError } = await supabaseAdmin
-    .from('order_items')
-    .insert(orderItems);
+  const [{ error: addressError }, { error: itemsError }] = await Promise.all([
+    supabaseAdmin
+      .from('order_addresses')
+      .insert({
+        order_id: orderId,
+        full_name: fullName,
+        phone: normalizePhone(data.guestPhone) || '',
+        address_line: `${data.address.addressLine} ${data.address.apartment || ''}`.trim(),
+        city: data.address.city,
+        state: data.address.state || null,
+        pincode: data.address.pincode,
+      }),
+    supabaseAdmin
+      .from('order_items')
+      .insert(orderItems),
+    data.couponCode && couponAmount > 0
+      ? incrementCouponUse(data.couponCode)
+      : Promise.resolve(),
+  ]);
 
-  if (itemsError) {
+  if (addressError || itemsError) {
     await releaseVariantQuantities(reserved, orderId);
     await supabaseAdmin.from('orders').delete().eq('id', orderId);
-    throw itemsError;
+    throw addressError || itemsError;
   }
 
-  if (data.couponCode && couponAmount > 0) {
-    await incrementCouponUse(data.couponCode);
-  }
-
-  return { orderId, grandTotal, amountDue, isCod, codAdvance, codBalance, customerId };
+  return { orderId, grandTotal, amountDue, isCod, codAdvance, codBalance, customerId, paymentRequestToken };
 }
 
 export async function createRetryPaymentSession(orderId: string) {
@@ -783,6 +784,38 @@ export async function createPaymentRequestSessionByToken(token: string) {
   return createRetryPaymentSession(order.id);
 }
 
+export async function insertPaymentRecord({
+  orderId,
+  provider,
+  providerReference,
+  amount,
+  status,
+}: {
+  orderId: string;
+  provider: string;
+  providerReference: string;
+  amount?: number;
+  status: PaymentStatus;
+}) {
+  const { data: newPayment, error: insertError } = await supabaseAdmin
+    .from('payments')
+    .insert({
+      order_id: orderId,
+      provider,
+      provider_reference: providerReference.trim(),
+      amount,
+      status,
+    })
+    .select('id')
+    .single();
+
+  if (insertError || !newPayment) {
+    throw insertError || new Error('Payment creation failed.');
+  }
+
+  return newPayment.id;
+}
+
 export async function upsertPaymentRecord({
   orderId,
   provider,
@@ -878,26 +911,73 @@ export async function completeOrderPayment(orderId: string) {
   return data as CompleteOrderPaymentResult;
 }
 
+export async function sendPostPaymentNotifications(orderId: string) {
+  await Promise.allSettled([
+    (async () => {
+      try {
+        const invoiceResult = await sendOrderInvoiceEmail(orderId);
+        if (!invoiceResult.sent) {
+          console.warn('Order invoice email was not sent', { orderId, reason: invoiceResult.reason });
+        }
+      } catch (emailError) {
+        console.error('Order invoice email failed', emailError);
+      }
+    })(),
+    (async () => {
+      try {
+        const ownerResult = await sendStoreOwnerNotificationEmail(orderId);
+        if (!ownerResult.sent) {
+          console.warn('Store owner notification email was not sent', { orderId, reason: ownerResult.reason });
+        }
+      } catch (emailError) {
+        console.error('Store owner notification email failed', emailError);
+      }
+    })(),
+  ]);
+}
+
 export async function finalizePaidOrder({
   orderId,
   provider,
   providerReference,
   amount,
+  existingPaymentId,
+  skipPostPaymentSideEffects = false,
 }: {
   orderId: string;
   provider: string;
   providerReference: string;
   amount?: number;
+  existingPaymentId?: string;
+  skipPostPaymentSideEffects?: boolean;
 }) {
-  await upsertPaymentRecord({
-    orderId,
-    provider,
-    providerReference,
-    amount,
-    status: 'paid',
-  });
+  const paymentUpdate = existingPaymentId
+    ? supabaseAdmin
+        .from('payments')
+        .update({
+          order_id: orderId,
+          provider,
+          provider_reference: providerReference.trim(),
+          amount,
+          status: 'paid' as PaymentStatus,
+        })
+        .eq('id', existingPaymentId)
+        .then(({ error }) => {
+          if (error) throw error;
+        })
+    : upsertPaymentRecord({
+        orderId,
+        provider,
+        providerReference,
+        amount,
+        status: 'paid',
+      });
 
-  const completionResult = await completeOrderPayment(orderId);
+  const [, completionResult] = await Promise.all([
+    paymentUpdate,
+    completeOrderPayment(orderId),
+  ]);
+
   const { error: orderStatusError } = await supabaseAdmin
     .from('orders')
     .update({ status: 'processing', fulfillment_status: 'processing' })
@@ -908,27 +988,13 @@ export async function finalizePaidOrder({
     throw orderStatusError;
   }
 
-  if (completionResult === 'already_paid') {
-    return;
+  const shouldNotify = completionResult !== 'already_paid';
+  if (!shouldNotify || skipPostPaymentSideEffects) {
+    return { shouldNotify };
   }
 
-  try {
-    const invoiceResult = await sendOrderInvoiceEmail(orderId);
-    if (!invoiceResult.sent) {
-      console.warn('Order invoice email was not sent', { orderId, reason: invoiceResult.reason });
-    }
-  } catch (emailError) {
-    console.error('Order invoice email failed', emailError);
-  }
-
-  try {
-    const ownerResult = await sendStoreOwnerNotificationEmail(orderId);
-    if (!ownerResult.sent) {
-      console.warn('Store owner notification email was not sent', { orderId, reason: ownerResult.reason });
-    }
-  } catch (emailError) {
-    console.error('Store owner notification email failed', emailError);
-  }
+  await sendPostPaymentNotifications(orderId);
+  return { shouldNotify };
 }
 
 export async function markOrderPaymentFailed({
@@ -989,7 +1055,7 @@ export async function markOrderPaymentFailed({
   }
 }
 
-export async function getOrderIdByProviderReference(provider: string, providerReference: string) {
+export async function getPaymentByProviderReference(provider: string, providerReference: string) {
   const normalizedProviderReference = providerReference.trim();
   if (!normalizedProviderReference) {
     return null;
@@ -997,7 +1063,7 @@ export async function getOrderIdByProviderReference(provider: string, providerRe
 
   const { data, error } = await supabaseAdmin
     .from('payments')
-    .select('order_id')
+    .select('id, order_id')
     .eq('provider', provider)
     .eq('provider_reference', normalizedProviderReference)
     .maybeSingle();
@@ -1006,7 +1072,12 @@ export async function getOrderIdByProviderReference(provider: string, providerRe
     throw error;
   }
 
-  return data?.order_id || null;
+  return data || null;
+}
+
+export async function getOrderIdByProviderReference(provider: string, providerReference: string) {
+  const payment = await getPaymentByProviderReference(provider, providerReference);
+  return payment?.order_id || null;
 }
 
 export function deriveWebhookDeliveryId(rawBody: string, explicitDeliveryId?: string | null) {

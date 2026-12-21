@@ -1,7 +1,7 @@
 import PDFDocument from 'pdfkit'
 import { normalizeInvoiceTemplate } from '@/lib/invoice-template'
 import type { OrderRecord } from '@/lib/actions/order-actions'
-import { BRAND } from '@/lib/brand'
+import { BRAND, SHIPPING_FROM } from '@/lib/brand'
 
 type InvoiceOrder = Omit<OrderRecord, 'order_items'> & {
   order_items: Array<{
@@ -63,10 +63,11 @@ export async function renderInvoicePdf({
     grand:    Number(order.total_amount)     || 0,
   }
 
-  const storeName    = settings?.store_name    || BRAND.name
-  const storeAddr    = settings?.store_address || ''
-  const storePhone   = settings?.store_phone   || ''
+  const storeName    = settings?.store_name    || SHIPPING_FROM.businessName
+  const storeAddr    = settings?.store_address || SHIPPING_FROM.formattedAddress
+  const storePhone   = settings?.store_phone   || SHIPPING_FROM.phone
   const storeEmail   = settings?.store_email   || BRAND.email
+  const customerId   = SHIPPING_FROM.customerId
   const customerName = order.customer_name || order.guest_name || (order.customer_label !== 'Guest Checkout' && order.customer_label !== 'Walk-in POS' ? order.customer_label : null) || null
   const paymentRef   = order.tracking_id || null
 
@@ -190,6 +191,7 @@ export async function renderInvoicePdf({
   let fromH = 68 // base padding and header
   if (storeAddr)  fromH += doc.heightOfString(storeAddr, { width: textWidth, lineGap: 1 }) + 8
   if (storePhone) fromH += doc.heightOfString(storePhone, { width: textWidth, lineGap: 1 }) + 8
+  fromH += doc.heightOfString(`Customer ID: ${customerId}`, { width: textWidth, lineGap: 1 }) + 8
   if (storeEmail) fromH += doc.heightOfString(storeEmail, { width: textWidth, lineGap: 1 }) + 8
 
   let toH = 68
@@ -226,6 +228,7 @@ export async function renderInvoicePdf({
   if (storePhone) {
     fy = bodyText(storePhone, LEFT_X + 14, fy, HALF_W - 28) + 8
   }
+  fy = bodyText(`Customer ID: ${customerId}`, LEFT_X + 14, fy, HALF_W - 28) + 8
   if (storeEmail) {
     bodyText(storeEmail, LEFT_X + 14, fy, HALF_W - 28)
   }

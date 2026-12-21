@@ -354,21 +354,23 @@ export default function VariantSelectorShell({
                               disabled={optionState.disabled}
                               aria-label={optionState.reason ? `${val} - ${optionState.reason}` : val}
                               onClick={() => setSelected((prev) => ({ ...prev, [opt.name]: val }))}
-                              className={`px-3.5 py-2 border text-sm font-sans font-semibold rounded-xl transition-all duration-200 ${
+                              className={`p-1.5 pr-4 border text-sm font-sans font-semibold rounded-full transition-all duration-200 ${
                                 optionState.disabled
                                   ? "border-surface-2 bg-surface-2/40 text-ink-muted cursor-not-allowed opacity-60"
                                   : active
-                                    ? "border-accent text-ink bg-card ring-1 ring-accent shadow-xs"
+                                    ? "border-accent text-ink bg-card ring-2 ring-accent/30 shadow-xs"
                                     : "border-line/50 bg-card/85 text-ink-soft hover:border-accent hover:text-ink"
                               }`}
                             >
-                              <span className="flex items-center gap-3">
-                                {optionImage && (
-                                  <span className="relative w-8 h-8 overflow-hidden rounded-lg flex-shrink-0 border border-line/40">
-                                    <Image src={resolveDisplayImage(optionImage)} alt={val} fill className="object-cover" sizes="32px" />
+                              <span className="flex items-center gap-2.5">
+                                {optionImage ? (
+                                  <span className="relative w-9 h-9 overflow-hidden rounded-full flex-shrink-0 border border-line/40">
+                                    <Image src={resolveDisplayImage(optionImage)} alt={val} fill className="object-cover" sizes="36px" />
                                   </span>
+                                ) : (
+                                  <span className="w-2.5 h-2.5 ml-2.5 rounded-full bg-current opacity-40 flex-shrink-0" />
                                 )}
-                                <span className="flex flex-col items-start gap-1">
+                                <span className="flex flex-col items-start gap-0.5">
                                   <span>{val}</span>
                                   {optionState.badge && (
                                     <span className="rounded-full px-2 py-0.5 text-[10px] uppercase tracking-widest bg-surface-2 text-ink-muted">

@@ -2,10 +2,9 @@ import { NextResponse } from 'next/server';
 import type { CartItemInput, CheckoutData } from '@/lib/api/order';
 import {
   createPendingOrder,
-  ensureOrderPaymentRequestToken,
   getRazorpay,
   hasRazorpayCredentials,
-  upsertPaymentRecord,
+  insertPaymentRecord,
 } from '@/lib/server/checkout';
 import { linkCheckoutSessionToOrder } from '@/lib/server/checkout-sessions';
 import { isPaymentMode } from '@/lib/cod';
@@ -28,9 +27,7 @@ export async function POST(req: Request) {
     data.paymentMode = isPaymentMode(data?.paymentMode) ? data.paymentMode : 'prepaid';
 
     // Server will recompute pricing/stock, coupon validity and the COD advance
-    const { orderId, amountDue, isCod, codAdvance, codBalance, customerId } = await createPendingOrder(data, items);
-    await linkCheckoutSessionToOrder(data.checkoutToken, orderId, customerId);
-    const paymentRequestToken = await ensureOrderPaymentRequestToken(orderId);
+    const { orderId, amountDue, isCod, codAdvance, codBalance, customerId, paymentRequestToken } = await createPendingOrder(data, items);
     const amountInPaise = Math.round(amountDue * 100);
 
     if (amountInPaise <= 0) {
@@ -41,13 +38,16 @@ export async function POST(req: Request) {
     }
 
     const razorpay = getRazorpay();
-    const razorpayOrder = await razorpay.orders.create({
-      amount: amountInPaise,
-      currency: 'INR',
-      receipt: orderId.substring(0, 40),
-    });
+    const [razorpayOrder] = await Promise.all([
+      razorpay.orders.create({
+        amount: amountInPaise,
+        currency: 'INR',
+        receipt: orderId.substring(0, 40),
+      }),
+      linkCheckoutSessionToOrder(data.checkoutToken, orderId, customerId),
+    ]);
 
-    await upsertPaymentRecord({
+    await insertPaymentRecord({
       orderId,
       provider: 'razorpay',
       providerReference: razorpayOrder.id,
