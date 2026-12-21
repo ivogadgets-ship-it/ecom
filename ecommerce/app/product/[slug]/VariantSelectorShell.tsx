@@ -339,21 +339,16 @@ export default function VariantSelectorShell({
               <div className="space-y-5 mb-6">
                 {optionSchema.map((opt) => {
                   const selectedValue = selected[opt.name];
-                  const isColorLike = /colou?r|finish|shade|style|design|edition|pattern/i.test(opt.name);
-                  const optionImages = opt.values.map((val) =>
-                    getOptionImage(product.variants, opt.name, val, undefined)
-                  );
-                  const hasAnyOptionImage = optionImages.some(Boolean);
-                  const hasDistinctImages = new Set(optionImages.filter(Boolean)).size > 1;
-                  const renderAsImageSwatches = isColorLike || hasDistinctImages || (hasAnyOptionImage && opt.values.length > 1);
+                  const isTextOnlyOption = /^(size|storage|capacity|memory|ram|length|weight|wattage|dimensions?)$/i.test(opt.name.trim());
+                  const renderAsImageSwatches = !isTextOnlyOption;
 
                   return (
-                    <div key={opt.name} className="flex flex-col gap-2.5">
-                      <div className="text-sm font-sans text-ink">
+                    <div key={opt.name} className="flex flex-col gap-3">
+                      <div className="text-[15px] sm:text-base font-sans text-ink">
                         <span className="font-bold">{opt.name}:</span>{" "}
                         <span className="font-normal text-ink-soft">{selectedValue || "Select"}</span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3.5">
                         {opt.values.map((val) => {
                           const active = selectedValue === val;
                           const optionState = getOptionValueState(product.variants, selected, opt.name, val);
@@ -372,35 +367,38 @@ export default function VariantSelectorShell({
                                 aria-label={tooltipText}
                                 aria-pressed={active}
                                 onClick={() => setSelected((prev) => ({ ...prev, [opt.name]: val }))}
-                                className={`group relative h-14 w-14 sm:h-16 sm:w-16 rounded-full p-0.5 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
+                                className={`group relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-card transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
                                   active
-                                    ? "border-2 border-ink shadow-xs"
-                                    : "border border-line/60 hover:border-ink/60"
+                                    ? "border-[2.5px] border-ink shadow-xs"
+                                    : "border border-ink/30 hover:border-ink/60"
                                 }`}
                               >
-                                <span className="relative block h-full w-full overflow-hidden rounded-full bg-card">
-                                  <Image
-                                    src={resolveDisplayImage(optionImage)}
-                                    alt={val}
-                                    fill
-                                    className={`object-cover object-center transition-all duration-200 ${
-                                      isOutOfStockOrUnavailable ? "opacity-55 grayscale-[20%]" : "group-hover:scale-105"
-                                    }`}
-                                    sizes="64px"
-                                  />
-                                  {isOutOfStockOrUnavailable && (
-                                    <span
-                                      aria-hidden="true"
-                                      className="pointer-events-none absolute inset-0 flex items-center justify-center"
-                                    >
-                                      <span
-                                        className={`block h-[2px] w-[140%] -rotate-45 rounded-full ${
-                                          active ? "bg-ink/85" : "bg-ink/35"
-                                        }`}
-                                      />
-                                    </span>
-                                  )}
-                                </span>
+                                <Image
+                                  src={resolveDisplayImage(optionImage)}
+                                  alt={val}
+                                  fill
+                                  className={`object-cover object-center transition-all duration-200 ${
+                                    isOutOfStockOrUnavailable ? "opacity-50 grayscale-[20%]" : "group-hover:scale-105"
+                                  }`}
+                                  sizes="64px"
+                                />
+                                {isOutOfStockOrUnavailable && (
+                                  <svg
+                                    aria-hidden="true"
+                                    viewBox="0 0 64 64"
+                                    className="pointer-events-none absolute inset-0 h-full w-full"
+                                  >
+                                    <line
+                                      x1="8"
+                                      y1="56"
+                                      x2="56"
+                                      y2="8"
+                                      stroke="currentColor"
+                                      strokeWidth={active ? 2.2 : 1.4}
+                                      className={active ? "text-ink/85" : "text-ink/40"}
+                                    />
+                                  </svg>
+                                )}
                               </button>
                             );
                           }
