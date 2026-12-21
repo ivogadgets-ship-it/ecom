@@ -10,6 +10,7 @@ export type BulkPrintOrderItem = {
   id: string
   title?: string | null
   variant_title?: string | null
+  variant_options?: Array<{ name?: string | null; value?: string | null }> | null
   sku?: string | null
   quantity: number
   unit_price: number | string
@@ -170,7 +171,14 @@ function getItemTitle(item: BulkPrintOrderItem) {
 }
 
 function getItemVariant(item: BulkPrintOrderItem) {
-  return item.variant_title || item.product_variants?.title || ''
+  const fromOptions = Array.isArray(item.variant_options)
+    ? item.variant_options
+        .map((opt) => [opt?.name?.trim(), opt?.value?.trim()].filter(Boolean).join(': '))
+        .filter(Boolean)
+        .join(' / ')
+    : ''
+  const raw = item.variant_title?.trim() || fromOptions || item.product_variants?.title?.trim() || ''
+  return raw.toLowerCase() === 'default variant' ? '' : raw
 }
 
 function getItemSku(item: BulkPrintOrderItem) {
@@ -583,7 +591,6 @@ function renderSingleShippingLabel(
   y += 10
 
   const maxItemsY = LH - 118
-  doc.font('Helvetica').fontSize(8).fillColor('#111827')
   const items = order.order_items || []
   for (let i = 0; i < items.length; i++) {
     if (y > maxItemsY) {
@@ -592,9 +599,22 @@ function renderSingleShippingLabel(
       break
     }
     const item = items[i]
-    const label = `${item.quantity}x ${getItemTitle(item)}${getItemSku(item) ? ` [${getItemSku(item)}]` : ''}`
-    doc.text(label, M + 4, y, { width: CW - 8, lineBreak: false, ellipsis: true })
-    y += 11
+    const variant = getItemVariant(item)
+    const sku = getItemSku(item)
+    const titleLine = `${item.quantity}x ${getItemTitle(item)}`
+    doc.font('Helvetica-Bold').fontSize(8).fillColor('#111827')
+    doc.text(titleLine, M + 4, y, { width: CW - 8, lineBreak: false, ellipsis: true })
+    y += 10
+
+    const subLine = [variant ? `Variant: ${variant}` : '', sku ? `SKU: ${sku}` : '']
+      .filter(Boolean)
+      .join('  •  ')
+    if (subLine && y <= maxItemsY) {
+      doc.font('Helvetica').fontSize(7.2).fillColor('#374151')
+      doc.text(subLine, M + 12, y, { width: CW - 16, lineBreak: false, ellipsis: true })
+      y += 9
+    }
+    y += 2
   }
 
   // Bottom FROM / Return Address block pinned at bottom

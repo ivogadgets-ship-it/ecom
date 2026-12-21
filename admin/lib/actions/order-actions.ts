@@ -67,12 +67,17 @@ type OrderDetailRow = RawOrderRow & {
     order_items?: {
         id: string
         variant_id?: string | null
+        title?: string | null
+        variant_title?: string | null
+        variant_options?: Array<{ name?: string | null; value?: string | null }> | null
+        sku?: string | null
         quantity: number
         unit_price: number | string
         total_price: number | string
         discount_amount?: number | string | null
         product_variants?: {
             id: string
+            title?: string | null
             sku?: string | null
             products?: {
                 title?: string | null
@@ -1304,7 +1309,7 @@ export async function getOrders({
 
     let dbQuery = admin
         .from('orders')
-        .select('*, order_items(*, product_variants(id, sku, products(title)))', { count: 'exact' })
+        .select('*, order_items(*, product_variants(id, title, sku, products(title)))', { count: 'exact' })
         .range(from, to)
 
     if (sortBy === 'oldest') {
@@ -1476,6 +1481,7 @@ export async function getOrder(id: string) {
                 *,
                 product_variants (
                     id,
+                    title,
                     sku,
                     products (title, product_media(media_url))
                 )

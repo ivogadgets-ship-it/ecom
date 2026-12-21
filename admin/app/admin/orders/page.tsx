@@ -67,6 +67,7 @@ function getOrderItemPreviews(order: OrderRecord): OrderItemPreview[] {
   return rawItems.map((raw) => {
     const item = raw as Record<string, unknown>
     const variant = (item.product_variants || null) as {
+      title?: string | null
       sku?: string | null
       products?: { title?: string | null } | null
     } | null
@@ -77,10 +78,18 @@ function getOrderItemPreviews(order: OrderRecord): OrderItemPreview[] {
       (typeof item.title === 'string' && item.title.trim()) ||
       variant?.products?.title ||
       'Product'
-    const variantTitle =
-      typeof item.variant_title === 'string' && item.variant_title.trim()
-        ? item.variant_title.trim()
-        : null
+    const fromOptions = Array.isArray(item.variant_options)
+      ? (item.variant_options as Array<{ name?: string | null; value?: string | null }>)
+          .map((opt) => [opt?.name?.trim(), opt?.value?.trim()].filter(Boolean).join(': '))
+          .filter(Boolean)
+          .join(' / ')
+      : ''
+    const rawVariant =
+      (typeof item.variant_title === 'string' && item.variant_title.trim()) ||
+      fromOptions ||
+      (typeof variant?.title === 'string' && variant.title.trim()) ||
+      ''
+    const variantTitle = rawVariant && rawVariant.toLowerCase() !== 'default variant' ? rawVariant : null
     const sku =
       (typeof item.sku === 'string' && item.sku.trim()) ||
       variant?.sku ||

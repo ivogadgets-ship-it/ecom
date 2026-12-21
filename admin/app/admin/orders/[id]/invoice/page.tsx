@@ -11,10 +11,15 @@ import { getPaymentDisplayLabel } from '@/lib/orders/workflow'
 type InvoiceOrder = Omit<OrderRecord, 'order_items'> & {
   order_items: Array<{
     id: string
+    title?: string | null
+    variant_title?: string | null
+    variant_options?: Array<{ name?: string | null; value?: string | null }> | null
+    sku?: string | null
     quantity: number
     unit_price: number | string
     total_price: number | string
     product_variants?: {
+      title?: string | null
       sku?: string | null
       products?: {
         title?: string | null
@@ -309,17 +314,31 @@ export default function InvoicePage() {
                 </tr>
               </thead>
               <tbody>
-                {order.order_items.map((item) => (
-                  <tr key={item.id} className="border-b border-gray-50 last:border-0">
-                    <td className="px-4 py-4">
-                      <p className="font-bold text-gray-900">{item.product_variants?.products?.title || 'Item'}</p>
-                    </td>
-                    <td className="px-4 py-4 text-sm text-gray-600">{item.product_variants?.sku || '—'}</td>
+                {order.order_items.map((item) => {
+                  const fromOptions = Array.isArray(item.variant_options)
+                    ? item.variant_options
+                        .map((opt) => [opt?.name?.trim(), opt?.value?.trim()].filter(Boolean).join(': '))
+                        .filter(Boolean)
+                        .join(' / ')
+                    : ''
+                  const rawVariant = item.variant_title?.trim() || fromOptions || item.product_variants?.title?.trim() || ''
+                  const variantLabel = rawVariant.toLowerCase() === 'default variant' ? '' : rawVariant
+
+                  return (
+                    <tr key={item.id} className="border-b border-gray-50 last:border-0">
+                      <td className="px-4 py-4">
+                        <p className="font-bold text-gray-900">{item.product_variants?.products?.title || item.title || 'Item'}</p>
+                        {variantLabel && (
+                          <p className="mt-0.5 text-xs font-medium text-gray-500">Variant: {variantLabel}</p>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 text-sm text-gray-600">{item.product_variants?.sku || item.sku || '—'}</td>
                     <td className="px-4 py-4 text-right text-gray-900">{formatCurrency(item.unit_price, currency)}</td>
                     <td className="px-4 py-4 text-right text-gray-900">{item.quantity}</td>
                     <td className="px-4 py-4 text-right font-bold text-gray-900">{formatCurrency(item.total_price, currency)}</td>
-                  </tr>
-                ))}
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>

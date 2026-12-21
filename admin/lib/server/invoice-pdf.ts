@@ -6,10 +6,15 @@ import { BRAND, SHIPPING_FROM } from '@/lib/brand'
 type InvoiceOrder = Omit<OrderRecord, 'order_items'> & {
   order_items: Array<{
     id: string
+    title?: string | null
+    variant_title?: string | null
+    variant_options?: Array<{ name?: string | null; value?: string | null }> | null
+    sku?: string | null
     quantity: number
     unit_price: number | string
     total_price: number | string
     product_variants?: {
+      title?: string | null
       sku?: string | null
       products?: {
         title?: string | null
@@ -274,11 +279,20 @@ export async function renderInvoicePdf({
   Y += 10
 
   order.order_items.forEach((item, idx) => {
-    const title = item.product_variants?.products?.title || 'Item'
-    const sku   = item.product_variants?.sku
+    const title = item.product_variants?.products?.title || item.title || 'Item'
+    const fromOptions = Array.isArray(item.variant_options)
+      ? item.variant_options
+          .map((opt) => [opt?.name?.trim(), opt?.value?.trim()].filter(Boolean).join(': '))
+          .filter(Boolean)
+          .join(' / ')
+      : ''
+    const rawVariant = item.variant_title?.trim() || fromOptions || item.product_variants?.title?.trim() || ''
+    const variant = rawVariant.toLowerCase() === 'default variant' ? '' : rawVariant
+    const sku   = item.product_variants?.sku || item.sku || ''
+    const subMeta = [variant ? `Variant: ${variant}` : '', sku ? `SKU: ${sku}` : ''].filter(Boolean).join(' • ')
     const charsPerLine = Math.floor(COL_ITEM_W / 6)
     const lines = Math.max(1, Math.ceil(title.length / charsPerLine))
-    const rowH  = Math.max(34, lines * 13 + 16)
+    const rowH  = Math.max(34, lines * 13 + (subMeta ? 14 : 0) + 12)
 
     // Page overflow guard
     if (Y + rowH > PH - PAD - 180) {
@@ -294,10 +308,10 @@ export async function renderInvoicePdf({
     doc.font('Helvetica-Bold').fontSize(9.5).fillColor(C_TEXT)
     doc.text(title, COL_ITEM_X + 16, Y + 4, { width: COL_ITEM_W - 16, lineGap: 1 })
 
-    // SKU
-    if (sku) {
+    // Variant + SKU
+    if (subMeta) {
       doc.font('Helvetica').fontSize(7.5).fillColor(C_MUTED)
-      doc.text(sku, COL_ITEM_X + 16, Y + 4 + lines * 13, { lineBreak: false })
+      doc.text(subMeta, COL_ITEM_X + 16, Y + 4 + lines * 13, { width: COL_ITEM_W - 16, lineBreak: false, ellipsis: true })
     }
 
     // Qty / Price / Amount (pinned to row top, no wrap)
